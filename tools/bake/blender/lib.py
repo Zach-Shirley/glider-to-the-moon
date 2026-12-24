@@ -8,7 +8,7 @@ pi=math.pi; _m={}
 def lin(h):
     h=h.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in (0,2,4)]
     return [x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in c]
-def setup(elev=18,azim=14,w=1024,h=640,ppm=100,center=(0,0,0),samples=16,persp=None,transparent=True):
+def setup(elev=18,azim=14,w=1024,h=640,ppm=100,center=(0,0,0),samples=12,level=False,transparent=True):
     bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear()
     s=bpy.context.scene; r=s.render; r.engine='BLENDER_EEVEE' if 'BLENDER_EEVEE' in [i.identifier for i in r.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE_NEXT'
     s.eevee.taa_render_samples=samples; r.film_transparent=transparent; r.threads_mode='FIXED'; r.threads=2
@@ -16,7 +16,7 @@ def setup(elev=18,azim=14,w=1024,h=640,ppm=100,center=(0,0,0),samples=16,persp=N
     s.view_settings.view_transform='Standard'; s.view_settings.look='None'
     r.resolution_x=w; r.resolution_y=h; r.resolution_percentage=100
     cam=bpy.data.objects.new('cam',bpy.data.cameras.new('cam')); s.collection.objects.link(cam); s.camera=cam
-    view(elev,azim,w,h,ppm,center)
+    view(elev,azim,w,h,ppm,center,level)
     wd=bpy.data.worlds.new('w'); s.world=wd; wd.use_nodes=True; nt=wd.node_tree; bg=nt.nodes['Background']
     tc=nt.nodes.new('ShaderNodeTexCoord'); sp=nt.nodes.new('ShaderNodeSeparateXYZ'); cr=nt.nodes.new('ShaderNodeValToRGB'); mr=nt.nodes.new('ShaderNodeMapRange')
     mr.inputs[1].default_value=-1; nt.links.new(tc.outputs['Generated'],sp.inputs[0]); nt.links.new(sp.outputs[2],mr.inputs[0]); nt.links.new(mr.outputs[0],cr.inputs[0]); nt.links.new(cr.outputs[0],bg.inputs[0])
@@ -28,9 +28,11 @@ def sun(d,p,c,ang=5):
     l=bpy.data.lights.new('sun','SUN'); l.energy=p; l.color=lin(c); l.angle=math.radians(ang); o=bpy.data.objects.new('sun',l); bpy.context.scene.collection.objects.link(o)
     o.rotation_euler=Vector(d).to_track_quat('Z','Y').to_euler(); return o
 V={}
-def view(elev,azim,w,h,ppm,center=(0,0,0)):
+def view(elev,azim,w,h,ppm,center=(0,0,0),level=False):
     e,a=math.radians(elev),math.radians(azim); d=Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e)))
-    R=Vector((math.cos(a),math.sin(a),0)); U=d.cross(R); cam=bpy.context.scene.camera
+    R=Vector((math.cos(a),math.sin(a),0)); U=d.cross(R)
+    if level: X=Vector((1,0,0)); R=(X-d*X.dot(d)).normalized(); U=d.cross(R)
+    cam=bpy.context.scene.camera
     cam.matrix_world=Matrix.Translation(Vector(center)+d*60)@Matrix((R,U,d)).transposed().to_4x4()
     cam.data.type='ORTHO'; cam.data.ortho_scale=max(w,h)/ppm; cam.data.clip_end=300
     s=bpy.context.scene.render; s.resolution_x=w; s.resolution_y=h; V.update(R=R,U=U,c=Vector(center),ppm=ppm)

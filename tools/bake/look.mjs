@@ -1,0 +1,6 @@
+// Stacks a region's layers into one picture to judge the painting: node tools/bake/look.mjs orchard
+import { chromium } from 'playwright'; import fs from 'node:fs';
+const b = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] }), p = await b.newPage({ viewport: { width: 1366, height: 768 } }); fs.mkdirSync('test-shots', { recursive: true });
+for (const id of (process.argv[2] || 'orchard').split(',')) { const u = (n) => 'data:image/webp;base64,' + fs.readFileSync(`art/${id}/${n}.webp`).toString('base64');
+  await p.setContent(`<body style="margin:0;background:#000;position:relative;height:768px;overflow:hidden">${[['sky', 0, -420, 1400], ['far', 0, 190, 2048], ['mid', -300, 250, 2048], ['near', -200, 300, 2048], ['ground', 0, 640, 1024], ['ground', 1024, 640, 1024], ['edge', 0, 580, 1024], ['edge', 1024, 580, 1024], ['cloud0', 60, 40, 500], ['cloud1', 800, 120, 400], ['d_treeA', 60, 340, 320], ['d_treeB', 420, 340, 320], ['d_bush', 760, 340, 320], ['d_poplar', 1040, 340, 320]].map(([n, x, y, w]) => `<img src="${u(n)}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px">`).join('')}</body>`); await p.waitForTimeout(300); await p.screenshot({ path: `test-shots/look-${id}.png` }); }
+await b.close();
