@@ -1,0 +1,9 @@
+// What each upgrade does on its own, flown by the same steady pilot over many seeds: node tools/feel.mjs [rows, such as 135]
+import { theme } from '../src/theme/data.js'; import { createRun, step } from '../src/engine/run.js'; import { newSave } from '../src/engine/economy.js'; import { pilot } from '../src/engine/bots.js';
+const fly = (s, region, N = 14) => { let d = 0, t = 0, m = 0; for (let i = 0; i < N; i++) { const r = createRun({ theme, stats: theme.compile(s), seed: 100 + i, from: region, lit: region }), f = pilot(r, 'normal', i + 1); let n = 0; while (r.state !== 'done' && n++ < 60 * 200) step(r, f(1 / 60), 1 / 60); d += r.maxX - r.startX; t += r.air; m += r.money; } return [d / N, t / N, m / N]; };
+const mk = (st, l, o = {}) => { const s = newSave(theme); s.stage = st; for (const k in s.lv) s.lv[k] = l; return Object.assign(s, o); };
+for (const [st, l, reg] of [[1, 0, 0], [1, 2, 0], [2, 4, 1], [3, 7, 2], [4, 10, 4], [5, 13, 6]].filter((_, i) => !process.argv[2] || process.argv[2].includes(i + 1))) {
+  const base = fly(mk(st, l), reg), pc = (a) => `${a[0] >= base[0] ? '+' : ''}${((a[0] / base[0] - 1) * 100).toFixed(0)}%/${((a[2] / base[2] - 1) * 100).toFixed(0)}%`, out = [`stage ${st} level ${l} region ${reg + 1}: ${base[0].toFixed(0)} m, ${base[1].toFixed(0)} s, ${base[2].toFixed(0)} coins | one more of (distance/money):`];
+  for (const t of theme.tracks) { const s = mk(st, l); s.lv[t.id]++; out.push(t.id + ' ' + pc(fly(s, reg))); } if (st > 1) out.push('broad ' + pc(fly(mk(st, l, { wing: 'broad' }), reg))); if (st > 2) out.push('swept ' + pc(fly(mk(st, l, { wing: 'swept' }), reg)), 'burst ' + pc(fly(mk(st, l, { rocket: 'burst' }), reg)));
+  if (st > 1) for (const g of theme.gadgets) if (g.lit <= reg) out.push(g.id + ' ' + pc(fly(mk(st, l, { gad: { [g.id]: 2 }, slots: [g.id] }), reg))); console.log(out.join('  '));
+}

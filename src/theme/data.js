@@ -7,26 +7,26 @@ export const REGIONS = [
   { id: 'lakes', name: 'Lantern Lakes', len: 1300, mult: 1.5, resist: 1.45, ceil: 90, danger: 0.4, thermal: 9, thermalW: 28,
     ground: { flat: true, waves: [] }, mid: { coins: 3, gates: 3, thermal: 2 }, hazards: { kite: 3, geese: 1 },
     keeps: [{ at: 0.24, y: 5 }, { at: 0.55, y: 48 }, { at: 0.83, y: 72 }] },
-  { id: 'canyon', name: 'Red Canyons', len: 1700, mult: 2.2, resist: 2.0, ceil: 95, danger: 0.55, thermal: 12, thermalW: 30,
+  { id: 'canyon', name: 'Red Canyons', len: 1700, mult: 2.2, resist: 2.1, ceil: 95, danger: 0.55, thermal: 12, thermalW: 30,
     ground: { waves: [[3.5, 210, 1], [1.4, 60, 0]], mesa: { h: 15, len: 330 }, base: 5 }, mid: { coins: 3, gates: 3, thermal: 3 }, hazards: { pillar: 4, geese: 1 },
     keeps: [{ at: 0.2, y: 60 }, { at: 0.5, y: 7 }, { at: 0.8, y: 45 }] },
-  { id: 'storm', name: 'Storm Sea', len: 2100, mult: 3.1, resist: 2.7, ceil: 100, danger: 0.65, thermal: 15, thermalW: 34, gateGap: 30, gateR: 5.6,
+  { id: 'storm', name: 'Storm Sea', len: 2100, mult: 3.1, resist: 3.1, ceil: 100, danger: 0.65, thermal: 15, thermalW: 34, gateGap: 30, gateR: 5.6,
     ground: { flat: true, waves: [] }, mid: { coins: 3, gates: 3, thermal: 3 }, hazards: { storm: 4, kite: 0.6 },
     keeps: [{ at: 0.28, y: 80 }, { at: 0.52, y: 6 }, { at: 0.78, y: 55 }] },
-  { id: 'peaks', name: 'Winter Peaks', len: 2500, mult: 4.3, resist: 4.2, ceil: 105, danger: 0.75, thermal: 14, thermalW: 34, gateGap: 32, gateR: 6,
+  { id: 'peaks', name: 'Winter Peaks', len: 2500, mult: 4.3, resist: 5.2, ceil: 105, danger: 0.75, thermal: 14, thermalW: 34, gateGap: 32, gateR: 6,
     ground: { waves: [[9, 330, 0], [4, 120, 1.4], [1, 41, 0]], base: 9 }, mid: { coins: 3, gates: 3, ribbon: 3, thermal: 0.7 }, hazards: { ice: 4, pillar: 0.8 },
     keeps: [{ at: 0.22, y: 58 }, { at: 0.51, y: 8 }, { at: 0.84, y: 88 }] },
-  { id: 'islands', name: 'Cloud Islands', len: 2900, mult: 5.8, resist: 6.8, ceil: 90, rho: 0.72, danger: 0.85, thermal: 16, thermalW: 38, gateGap: 36, gateR: 6.4,
+  { id: 'islands', name: 'Cloud Islands', len: 2900, mult: 5.8, resist: 8.8, ceil: 90, rho: 0.72, danger: 0.85, thermal: 16, thermalW: 38, gateGap: 36, gateR: 6.4,
     ground: { waves: [[2.5, 190, 0], [1.2, 70, 2]], base: 2, soft: true }, mid: { coins: 3, gates: 4, thermal: 2, ribbon: 1 }, hazards: { rock: 4, storm: 0.7 },
     keeps: [{ at: 0.25, y: 74 }, { at: 0.5, y: 5 }, { at: 0.77, y: 50 }] },
-  { id: 'moon', name: 'The Moon', len: 3300, mult: 7.5, resist: 9.8, ceil: 110, rho: 0.6, g: 4.6, danger: 1, thermal: 10, thermalW: 38, gateGap: 40, gateR: 6.8,
+  { id: 'moon', name: 'The Moon', len: 3300, mult: 7.5, resist: 13, ceil: 110, rho: 0.6, g: 4.6, danger: 1, thermal: 10, thermalW: 38, gateGap: 40, gateR: 6.8,
     ground: { waves: [[6, 300, 1], [2.2, 88, 0], [0.8, 37, 2]], base: 6 }, mid: { coins: 3, gates: 4, ribbon: 3 }, hazards: { meteor: 4, rock: 2 },
     keeps: [{ at: 0.2, y: 66 }, { at: 0.48, y: 8 }, { at: 0.8, y: 92 }] },
 ];
 
 // Seven tracks, three levels a craft stage. `cost` is the first price; each level multiplies it.
 export const TRACKS = [
-  { id: 'launch', name: 'Launcher', cost: 15, line: 'Throws you off faster' },
+  { id: 'launch', name: 'Launcher', cost: 15, line: 'Throws you faster and further' },
   { id: 'wings', name: 'Wings', cost: 16, line: 'Glide longer, climb easier' },
   { id: 'body', name: 'Body polish', cost: 18, line: 'Cuts through the air' },
   { id: 'rocket', name: 'Rocket', cost: 19, line: 'Pushes harder' },
@@ -69,24 +69,24 @@ export const slotsAt = (stage) => stage >= 4 ? 2 : stage >= 2 ? 1 : 0;
 export function compile(s) {
   const L = s.lv, g = s.stage - 1, lvl = (id) => (s.slots || []).includes(id) ? (s.gad[id] || 0) : 0;
   const S = {
-    launch: 20 + 2.1 * L.launch + 1.5 * g, lift: 0.25 + 0.024 * L.wings, grip: 24 + 1.6 * L.tail + 1.2 * L.wings,
-    drag: 0.0042 * Math.pow(0.915, L.body) * Math.pow(0.96, g), induced: 3.3 * Math.pow(0.93, L.wings) * Math.pow(0.97, g),
-    thrust: 15 + 1.7 * L.rocket + 1 * g, tank: 0.7 + 0.24 * L.fuel + 0.12 * g, turn: 1.9 + 0.2 * L.tail + 0.08 * g,
+    launch: 20 + 2.6 * L.launch + 1.5 * g, carry: 0.25 + 0.16 * L.launch, lift: 0.25 + 0.024 * L.wings, grip: 24 + 1.6 * L.tail + 1.2 * L.wings,
+    drag: 0.0042 * Math.pow(0.9, L.body) * Math.pow(0.96, g), induced: 3.3 * Math.pow(0.915, L.wings) * Math.pow(0.97, g) * Math.pow(0.988, L.tail),
+    thrust: 15 + 2.1 * L.rocket + 1 * g, tank: 0.7 + 0.27 * L.fuel + 0.12 * g, turn: 1.9 + 0.2 * L.tail + 0.08 * g,
     tough: Math.min(0.93, 0.66 + 0.014 * L.tail + 0.012 * g), income: 1 + 0.12 * L.cargo, reach: 1.6 + 0.12 * L.cargo,
     slide: 7 - 0.2 * L.body, thermal: 1, gatePush: 1, gateR: 0, chainSlack: 0, closePay: 1, magnet: 0, springs: 0, rams: 0, scoop: 0, whirl: 0, bell: 0, sail: 0,
     burst: s.rocket === 'burst', puffFuel: 0.45, puffPower: 1,
   };
-  if (S.burst) S.puffPower = 1.22 * S.puffFuel / 0.22;
-  if (s.wing === 'broad') { S.lift *= 1.3; S.induced *= 0.68; S.drag *= 1.3; S.turn *= 0.8; S.thermal = 1.4; }
-  if (s.wing === 'swept') { S.drag *= 0.7; S.induced *= 1.4; S.turn *= 1.25; S.launch *= 1.06; S.lift *= 0.9; }
+  if (S.burst) S.puffPower = 1.09 * S.puffFuel / 0.22;
+  if (s.wing === 'broad') { S.lift *= 1.3; S.induced *= 0.68; S.drag *= 1.16; S.turn *= 0.8; S.thermal = 1.4; }
+  if (s.wing === 'swept') { S.drag *= 0.7; S.induced *= 1.25; S.turn *= 1.25; S.launch *= 1.06; S.lift *= 0.9; }
   let n;
   if ((n = lvl('magnet'))) S.magnet = [0, 8, 12, 17][n];
   if ((n = lvl('springs'))) S.springs = n;
-  if ((n = lvl('scoop'))) S.scoop = [0, 0.14, 0.2, 0.28][n] * S.tank;
-  if ((n = lvl('whirligig'))) S.whirl = [0, 0.11, 0.16, 0.22][n] * S.tank;
+  if ((n = lvl('scoop'))) S.scoop = [0, 0.06, 0.085, 0.115][n] * S.tank;
+  if ((n = lvl('whirligig'))) S.whirl = [0, 0.05, 0.07, 0.1][n] * S.tank;
   if ((n = lvl('chain'))) { S.gatePush = [1, 1.7, 1.9, 2.6][n]; S.gateR = [0, 1.4, 1.8, 2.4][n]; S.chainSlack = n > 1 ? n - 1 : 0; }
   if ((n = lvl('ram'))) S.rams = [0, 2, 4, 7][n];
-  if ((n = lvl('bell'))) { S.bell = [0, 5, 8, 12][n]; S.closePay = 1 + n; }
+  if ((n = lvl('bell'))) { S.bell = [0, 9, 13, 18][n]; S.closePay = 1 + n; }
   if ((n = lvl('sail'))) S.sail = [0, 0.05, 0.075, 0.11][n] * S.tank;
   return S;
 }

@@ -37,13 +37,15 @@ function fill(run, k) {
   const coins = (x, y, len, n, bend, big) => { for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0, cx = x + len * t; add({ t: 'coin', x: cx, y: Math.max(y + bend * Math.sin(t * Math.PI), G(cx) + 2.6), r: 1.5, v: 1 }); } if (big) add({ t: 'big', x: x + len / 2, y: Math.max(y + bend + 5 * Math.sign(bend || 1), G(x + len / 2) + 4), r: 2.2, v: 8 }); };
   const top = r.ceil;
   // Low road: skim money close to the ground.
-  if (q.chance(0.55)) { const x = x0 + q.range(5, 30), n = q.int(5, 8); for (let i = 0; i < n; i++) { const cx = x + i * 5.5; add({ t: 'coin', x: cx, y: G(cx) + 3, r: 1.5, v: 1 }); } if (q.chance(0.3)) add({ t: 'fuel', x: x + n * 5.5 + 6, y: G(x + n * 5.5 + 6) + 3.4, r: 2 }); }
+  if (q.chance(0.65)) { const x = x0 + q.range(5, 30), n = q.int(5, 8); for (let i = 0; i < n; i++) { const cx = x + i * 5.5; add({ t: 'coin', x: cx, y: G(cx) + 3, r: 1.5, v: 1 }); } if (q.chance(0.3)) add({ t: 'fuel', x: x + n * 5.5 + 6, y: G(x + n * 5.5 + 6) + 3.4, r: 2 }); }
   // Middle road.
   const mid = q.weighted(r.mid), my = q.range(16, top * 0.45);
   if (mid === 'coins') coins(x0 + q.range(5, 20), my, 45, q.int(6, 9), q.range(-10, 14), q.chance(0.35));
   else if (mid === 'gates') { const n = q.int(2, 4), ph = q.range(0, 6), sp = r.gateGap || 26; let gy = my; run.gid++; for (let i = 0; i < n; i++) { const gx = x0 + 8 + i * sp; gy = Math.max(my + 6 * Math.sin(ph + i * 0.9), G(gx) + 8); add({ t: 'gate', x: gx, y: gy, r: r.gateR || 5.2, set: run.gid, k: i }); if (i < n - 1) add({ t: 'coin', x: gx + sp / 2, y: Math.max(my + 6 * Math.sin(ph + (i + 0.5) * 0.9), G(gx + sp / 2) + 5), r: 1.5, v: 1 }); } }
   else if (mid === 'thermal') { const w = r.thermalW || 24, x = x0 + q.range(18, 60); add({ t: 'thermal', x, y: G(x), r: w / 2, h: Math.min(top * 0.8, 75), w: r.thermal || 9 }); coins(x - 3, G(x) + q.range(30, 45), 8, 4, 6); }
   else if (mid === 'ribbon') { const len = q.range(110, 170), x = x0 + 5, ph = q.range(0, 6), amp = q.range(4, 9); add({ t: 'ribbon', x: x + len / 2, x0: x, x1: x + len, y: Math.max(my + 14, 30), amp, ph, r: 6.5 }); for (let i = 1; i < 7; i++) { const cx = x + len * i / 7; add({ t: 'coin', x: cx, y: Math.max(my + 14, 30) + amp * Math.sin((cx - x) / 28 + ph), r: 1.5, v: 1 }); } }
+  // A falling line of coins that rewards diving out of the middle road.
+  if ((mid === 'thermal' || mid === 'coins') && q.chance(0.55)) { const x = x0 + 58, y = Math.max(my + 8, G(x) + 22), n = q.int(4, 6); for (let i = 0; i < n; i++) add({ t: 'coin', x: x + i * 5.5, y: Math.max(y - i * i * 0.75, G(x + i * 5.5) + 4), r: 1.5, v: 1 }); }
   // High road: richer, harder to stay on.
   if (q.chance(0.5)) { const y = q.range(top * 0.6, top * 0.95), x = x0 + q.range(0, 40); if (q.chance(0.7)) coins(x, y, 42, q.int(6, 8), q.range(-5, 9), q.chance(0.55)); else add({ t: 'fuel', x: x + 20, y, r: 2 }); }
   // Trouble.
@@ -98,6 +100,7 @@ export function step(run, input, dt) {
   const reg = regionAt(theme, c.x);
   // The air around the craft.
   const env = { resist: (reg.resist || 1) * (reg.i === run.lit ? 1 - run.tail : 1), wx: 0, wy: 0, rho: (reg.rho || 1) * (1 - 0.75 * smooth(reg.ceil, reg.ceil * 1.7, c.y)), g: reg.g || 9.8, ax: 0, ay: 0 };
+  if (run.air < (S.carry || 0)) env.resist *= 0.2; // the launcher's throw carries you before the air bites
   if (c.y > reg.ceil * 1.1) env.ay -= (c.y - reg.ceil * 1.1) * 0.25;
   let inThermal = false, inRibbon = false;
   for (const o of run.obj) {
@@ -116,7 +119,7 @@ export function step(run, input, dt) {
   if (S.sail && alt > reg.ceil * 0.5) refill += S.sail;
   if (S.whirl && c.vy < -7 && c.speed > 18) refill += S.whirl * clamp(-c.vy / 20, 0.4, 1.4);
   const skimming = run.ground <= 0 && alt < 6.5 && alt > 0.8 && c.speed > 13 && !(run.air < 1);
-  if (skimming) { run.st.skim += dt; run.skimT += dt; pay(run, 'tricks', dt * 5 * Math.min(3, 1 + run.skimT * 0.4)); if (S.scoop) refill += S.scoop; if (!run.skimOn && run.skimT > 0.35) { run.skimOn = true; run.ev.push({ e: 'skim' }); } } else if (run.skimT > 0 && alt > 9) { run.skimT = 0; run.skimOn = false; }
+  if (skimming) { run.st.skim += dt; run.skimT += dt; pay(run, 'tricks', dt * 5 * Math.min(2.2, 1 + run.skimT * 0.3)); if (S.scoop) refill += S.scoop; if (!run.skimOn && run.skimT > 0.35) { run.skimOn = true; run.ev.push({ e: 'skim' }); } } else if (run.skimT > 0 && alt > 9) { run.skimT = 0; run.skimOn = false; }
   run.skimming = skimming;
   if (refill) c.fuel = Math.min(S.tank, c.fuel + refill * dt); run.refilling = refill > 0 && c.fuel < S.tank;
   // Distance pays, but only new ground in this flight.
@@ -137,7 +140,7 @@ function crossBeacon(run, b) {
 }
 function hit(run, o) {
   const { c, S } = run; if (run.safe > 0) return;
-  if (run.rams > 0) { run.rams--; run.st.smashed++; o.dead = 1; const v = pay(run, 'tricks', 10); run.ev.push({ e: 'smash', x: o.x, y: o.y, kind: o.kind, v }); c.vx *= 1.04; run.safe = 0.25; return; }
+  if (run.rams > 0) { run.rams--; run.st.smashed++; o.dead = 1; const v = pay(run, 'tricks', 18); run.ev.push({ e: 'smash', x: o.x, y: o.y, kind: o.kind, v }); c.vx *= 1.12; run.safe = 0.25; return; }
   const k = S.tough; c.vx *= k; c.vy = c.vy * k + (o.y > c.y ? -3 : 3); c.dizzy = 0.45; run.safe = 1; run.st.hits++; if (!o.tall && o.kind !== 'storm') o.dead = 1; run.ev.push({ e: 'hit', kind: o.kind, x: o.x, y: o.y });
 }
 function touchObjects(run, dt) {
@@ -152,7 +155,7 @@ function touchObjects(run, dt) {
     const dx = o.x - c.x; if (dx > 14 || dx < -24) continue; const dy = o.y - c.y, d = Math.hypot(dx, dy);
     if (o.t === 'coin' || o.t === 'big') {
       const reach = o.r + S.reach; if (S.magnet && d < S.magnet) { o.x -= dx * Math.min(1, dt * 9); o.y -= dy * Math.min(1, dt * 9); }
-      if (d < reach) { o.got = 1; run.st.coins += o.v; const v = pay(run, 'coins', o.v * 1.5); run.ev.push({ e: o.t, x: o.x, y: o.y, v }); }
+      if (d < reach) { o.got = 1; run.st.coins += o.v; const v = pay(run, 'coins', o.v * 1.3); run.ev.push({ e: o.t, x: o.x, y: o.y, v }); }
     } else if (o.t === 'fuel') { if (d < o.r + S.reach) { o.got = 1; c.fuel = Math.min(S.tank, c.fuel + 0.35 + S.tank * 0.12); run.ev.push({ e: 'fuel', x: o.x, y: o.y }); } }
     else if (o.t === 'keep') { if (d < o.r + 2.4) { o.got = 1; run.st.keeps++; const v = pay(run, 'tricks', 40); run.ev.push({ e: 'keep', key: o.key, x: o.x, y: o.y, v }); } }
     else if (o.t === 'gate') {
@@ -163,7 +166,7 @@ function touchObjects(run, dt) {
       if (o.kind === 'storm') { const ph = (t + o.ph) % 2.6; o.warn = ph > 1.5; o.flash = ph < 0.35; if (e < R + (o.flash ? 5 : -1.5) && (o.flash || e < R - 1.5)) hit(run, o); }
       else if (e < R) hit(run, o);
       if (!o.dead && !o.near && e < R + 3.6 && run.safe <= 0) o.near = 1;
-      if (o.near === 1 && dx < -2 && run.safe <= 0) { o.near = 2; run.st.close++; const v = pay(run, 'tricks', 5 * S.closePay); if (S.bell) { const s = 1 + S.bell / Math.max(12, c.speed); c.vx *= s; c.vy *= s; c.fuel = Math.min(S.tank, c.fuel + 0.08 * S.tank); } run.ev.push({ e: 'close', v }); }
+      if (o.near === 1 && dx < -2 && run.safe <= 0) { o.near = 2; run.st.close++; const v = pay(run, 'tricks', 5 * S.closePay); if (S.bell) { const s = 1 + S.bell / Math.max(12, c.speed); c.vx *= s; c.vy *= s; c.fuel = Math.min(S.tank, c.fuel + 0.13 * S.tank); } run.ev.push({ e: 'close', v }); }
     }
   }
 }

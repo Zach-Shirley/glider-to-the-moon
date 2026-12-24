@@ -10,13 +10,12 @@ while idle<60:
     idle=0; open(todo,'w').write('\n'.join(L[1:])); j=L[0].split(); print('START',L[0],flush=True)
     if j[0]=='quit': break
     try:
-        for m in(craft,props): importlib.reload(m)
-        for k in('mat',): pass
+        for m in(lib,craft,props): importlib.reload(m)
         if j[0][0]=='c':
-            n=int(j[0][1]); view(18,14,1024,640,100,level=True)
+            n=int(j[0][1]); lib.view(18,14,1024,640,100,level=True)
             for name,fn in craft.allparts(n):
                 if len(j)>1 and not any(f in name for f in j[1].split(',')): continue
-                clear(); fn(); render(name); print('T',name,flush=True)
+                lib.clear(); fn(); lib.render(name); print('T',name,flush=True)
             craft.save()
         else: props.go_(j[1:])
     except Exception:

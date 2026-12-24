@@ -22,7 +22,7 @@ def tree(x,y,z,h,leaf,fruit=None,fork=False,k=1):
             for i in range(7): a=R.uniform(0,2*pi); q=R.uniform(.2,.75)*k; ball((cx+q*math.cos(a),y-.62*k,cz+.7*q*math.sin(a)),.085,fruit,n=10)
 def sheaf(x,y,z,m): blob((x,y,z),.35,m,4)
 # ---------------- launchers: craft at origin, ground at GZ
-GZ=-2.1; SL=math.tan(math.radians(12))
+GZ=-2.1; SL=math.tan(math.radians(8))
 def grass(c='7fa04a'):
     for i in range(26): x=-4.9+9.8*i/25; ball((x,R.uniform(.6,1.6),GZ-.05),R.uniform(.16,.3),mat(c),(1.3,1,.5),n=10)
 G=lambda y: GZ-.315*y # deeper things reach further down, so every foot meets the ground line
@@ -30,8 +30,8 @@ def launcher(n):
     rz=lambda x:-1.3+x*SL; w1,w2,go,ir=W1(),W2(),GO(),IR()
     if n==1:
         lf=mat('86a64c','5b7d38',.95); ap=mat('d8402f','a32a20')
-        tree(2.1,1.5,G(1.5),4.6,lf,ap,True,1.05); tree(3.6,3.0,G(3.0),4.45,mat('9ab558','6d8c40',.95),ap,True,.9)
-        rb=mat('5a3a34','3c2622'); f1,f2=Vector((2.0,1.3,-.2)),Vector((3.5,2.8,-.45))
+        tree(1.8,1.5,G(1.5),4.6,lf,ap,True,1.05); tree(2.75,3.0,G(3.0),4.45,mat('9ab558','6d8c40',.95),ap,True,.9)
+        rb=mat('5a3a34','3c2622'); f1,f2=Vector((1.7,1.3,-.2)),Vector((2.65,2.8,-.5))
         for f in(f1,f2): tube(smoothp([f,Vector((0,.8,-.35)),Vector((-2.75,.1,-.3))],8),.06,rb); ring(f,.2,.05,ROPE(),'x',14)
         box((-2.85,.1,-.32),(.18,.6,.3),mat('c8473a'),b=.06)
         for i,(x,z) in enumerate(((-1.6,G(.55)+.32),(-.4,G(.55)+.32),(.8,G(.55)+.32),(-1.0,G(.55)+.9),(.2,G(.55)+.9))): box((x,.55,z),(1.12,.9,.56),wood('e2bd5c','bd9238'),b=.12); [box((x+q,.55,z),(.05,.93,.59),ROPE(),b=.02) for q in(-.3,.3)]

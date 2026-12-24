@@ -69,7 +69,11 @@ def mat(col,col2=None,rough=.7,metal=0,glow=0,alpha=1,scale=1.6,stretch=(1,1,1),
 def wood(c='b98352',c2=None,ax=0): s=[5,5,5]; s[ax]=.7; return mat(c,c2 or None,.75,scale=1.4,stretch=tuple(s))
 def cloth(c,c2=None): return mat(c,c2,.95,scale=1.1)
 def metal(c,c2=None,r=.38): return mat(c,c2,r,.55,scale=1.2)
-def glow(c,s=2.2): return mat(c,c,.5,glow=s)
+def glow(c,s=2.2):
+    # keep the colour: past about 1.3 the picture clips to white
+    k=('glow',c,s)
+    if k in _m: return _m[k]
+    m=mat(c,c,.6,glow=1,scale=1.61+s*.0001); b=m.node_tree.nodes['Principled BSDF']; m.node_tree.links.remove(b.inputs['Base Color'].links[0]); b.inputs['Base Color'].default_value=(*[x*.12 for x in lin(c)],1); b.inputs['Emission Strength'].default_value=min(s,1.0) if s<1 else 1+.05*min(s,6); _m[k]=m; return m
 # ---- geometry
 def obj(verts,faces,m,smooth=True,bevel=0,seg=2,solid=0,sub=0,angle=40):
     me=bpy.data.meshes.new('g'); me.from_pydata([tuple(map(float,v)) for v in verts],[],[tuple(f) for f in faces]); me.update()
