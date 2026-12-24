@@ -18,7 +18,12 @@ const TRAIL = { smoke: ['#fff3dc', '#e6cfc0', '#c9aeb0'], petal: ['#ffd9d6', '#f
 export class View {
   constructor(canvas) { this.c = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.parts = []; this.pops = []; this.shake = 0; this.cam = { x: 0, y: 20, z: 12, k: 0.25 }; this.scarf = []; this.t = 0; this.set = { shake: 1, calm: false }; this.trail = 'smoke'; this.resize(); }
   resize() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 1.75, Math.sqrt(2.4e6 / (w * h)) || 1); this.w = w; this.h = h; this.d = d; this.c.width = Math.round(w * d); this.c.height = Math.round(h * d); this.c.style.width = w + 'px'; this.c.style.height = h + 'px'; this.big = Math.max(1.25, Math.min(1.7, 780 / Math.min(w, h * 1.6))); }
-  async prepare(theme, i, extra = []) { const R = theme.regions, ids = [R[i].id, R[i + 1]?.id].filter(Boolean); keepOnly([...ids, R[i - 1]?.id, ...extra].filter(Boolean)); ids.forEach((id, k) => { const a = regionArt(id); (STYLE[id].props || []).forEach((p) => img('props/' + p)); a.forEach(img); if (!k) this.ready = need(a); }); for (const k of [i, i + 1]) if (k < 7) { img(`props/beacon_${k + 1}_on`); img(`props/beacon_${k + 1}_off`); } await this.ready; }
+  // Loads this region and the next, and frees whatever is not near the player or part of their craft.
+  async prepare(theme, i, stage = this.stage) {
+    this.stage = stage; const R = theme.regions, ids = [R[i].id, R[i + 1]?.id].filter(Boolean), near = [i - 1, i, i + 1].filter((k) => R[k]);
+    keepOnly(['things/', 'craft/g_', `craft/s${stage}_`, `craft/launch_${stage}`, `hangar/hangar_${stage}`, 'props/ferry', ...near.flatMap((k) => [R[k].id + '/', `props/beacon_${k + 1}_`, ...(STYLE[R[k].id].props || []).map((p) => 'props/' + p)])]);
+    for (const r of route(theme)) if (!near.includes(r.i % 7)) r.pat = r.patOf = null;
+    ids.forEach((id, k) => { const a = regionArt(id); (STYLE[id].props || []).forEach((p) => img('props/' + p)); a.forEach(img); if (!k) this.ready = need(a); }); for (const k of [i, i + 1]) if (k < 7) { img(`props/beacon_${k + 1}_on`); img(`props/beacon_${k + 1}_off`); } await this.ready; }
   X(x) { return (x - this.cam.x) * this.cam.z + this.w * this.cam.k; }
   Y(y) { return this.h * 0.5 - (y - this.cam.y) * this.cam.z; }
   follow(run, dt, snap) {
@@ -60,6 +65,13 @@ export class View {
     g.globalAlpha = 1;
   }
   clouds(r, p, n, alt, k, size) { const g = this.g, W = this.w + 900 * k; for (let i = 0; i < n; i++) { const q = rng(hash(r.i, i, p * 100)), im = img(`${r.id}/cloud${(i + (p > 0.2 ? 1 : 0)) % 3}`); if (!im.ok) continue; const s = 640 * k * size * q.range(0.6, 1), span = W + s, x = ((q() * span * 3 + i * span / n - this.cam.x * 9 * p - this.t * 5 * p * 10) % span + span) % span - s, y = this.h * q.range(0.02, 0.36) + alt * p * 9 * k; g.drawImage(im, x, y - s * 0.12, s, s * 300 / 640); } }
+  // The next region's ground, worked into this one with loose brush strokes, so the join is never a straight line.
+  blend(theme, l, r) {
+    const X0 = r.x0, Z = 30, g = this.g, z = this.cam.z; if (!l.pat || !r.pat || this.X(X0 + Z) < 0 || this.X(X0 - Z) > this.w) return;
+    const y = (x) => this.Y(groundAt(theme, x)) + this.swell(x < X0 ? l : r, x); g.save(); g.beginPath(); g.moveTo(this.X(X0 - Z), this.h + 5); for (let x = X0 - Z; x <= X0 + Z; x += 1.6) g.lineTo(this.X(x), y(x) + 0.6 * z); g.lineTo(this.X(X0 + Z), this.h + 5); g.closePath(); g.clip();
+    for (const [side, from] of [[-1, r], [1, l]]) { g.beginPath(); const q = rng(hash(r.i, side + 5)); for (let i = 0; i < 230; i++) { const u = q() * q(), x = X0 + side * u * (Z - 6), d = q() * 34, rx = q.range(1.6, 5), ry = q.range(0.35, 0.95), t = q.range(-0.16, 0.16), px = this.X(x), py = this.Y(groundAt(theme, x) - d); if (py > this.h + 30) continue; g.moveTo(px + rx * z * Math.cos(t), py + rx * z * Math.sin(t)); g.ellipse(px, py, rx * z, ry * z, t, 0, 7); } g.fillStyle = STYLE[from.id].base; g.fill(); g.fillStyle = from.pat; g.fill(); }
+    g.restore();
+  }
   ground(theme) {
     const g = this.g, z = this.cam.z, x0 = this.cam.x - this.w * this.cam.k / z - 4, x1 = x0 + this.w / z + 10, R = route(theme);
     for (const r of R) {
@@ -67,7 +79,11 @@ export class View {
       if (this.Y(groundAt(theme, (a + b) / 2) + 30) > this.h + 200) continue;
       g.beginPath(); g.moveTo(this.X(a), this.h + 5); for (let x = a; x < b; x += 1.6) g.lineTo(this.X(x), this.Y(groundAt(theme, x)) + this.swell(r, x)); g.lineTo(this.X(b), this.Y(groundAt(theme, b)) + this.swell(r, b)); g.lineTo(this.X(b), this.h + 5); g.closePath();
       if (im.ok) { r.pat ??= g.createPattern(im, 'repeat-x'); if (r.patOf !== im) { r.pat = g.createPattern(im, 'repeat-x'); r.patOf = im; } const s = z / 13.5; g.fillStyle = S.base; g.fill(); r.top ??= (() => { let m = 0; for (let x = r.x0; x < r.x1; x += 3) m = Math.max(m, groundAt(theme, x)); return m; })(); const gy = this.Y(r.top) + 4; r.pat.setTransform(new DOMMatrix([s, 0, 0, s, this.X(0) % (1024 * s), gy])); g.fillStyle = r.pat; g.fill(); } else { g.fillStyle = S.base; g.fill(); }
-      const e = img(`${r.id}/edge`); if (e.ok) { const st = 3.6, px = 13.5, from = Math.floor(a / st) * st, eh = 96 * z / px; for (let x = Math.max(from, r.i ? r.x0 : -1e9); x < b; x += st) { const y0 = this.Y(groundAt(theme, x)) + this.swell(r, x), y1 = this.Y(groundAt(theme, x + st)) + this.swell(r, x + st), sx = ((x * px) % 976 + 976) % 976, W = st * z; g.save(); g.transform(1, (y1 - y0) / W, 0, 1, this.X(x), y0); g.drawImage(e, sx, 0, st * px, 96, 0, -eh * 0.62, W + 0.8, eh); g.restore(); } }
+    }
+    for (let i = 1; i < R.length; i++) this.blend(theme, R[i - 1], R[i]);
+    for (const r of R) { // grass, snow and foam along the top, fading in over the join
+      const a = r.i ? Math.max(x0, r.x0 - 26) : x0, b = r.i === R.length - 1 ? x1 : Math.min(x1, r.x1); if (a >= b) continue;
+      const e = img(`${r.id}/edge`); if (e.ok) { const st = 3.6, px = 13.5, from = Math.floor(a / st) * st, eh = 96 * z / px; for (let x = r.i ? Math.max(from, r.x0 - 7 * st) : from; x < b; x += st) { if (x < x0 - st) continue; g.globalAlpha = r.i ? clamp((x - r.x0) / (7 * st) + 1, 0, 1) : 1; const y0 = this.Y(groundAt(theme, x)) + this.swell(r, x), y1 = this.Y(groundAt(theme, x + st)) + this.swell(r, x + st), sx = ((x * px) % 976 + 976) % 976, W = st * z; g.save(); g.transform(1, (y1 - y0) / W, 0, 1, this.X(x), y0); g.drawImage(e, sx, 0, st * px, 96, 0, -eh * 0.62, W + 0.8, eh); g.restore(); } g.globalAlpha = 1; }
     }
   }
   swell(r, x) { return !r.ground.flat ? 0 : (r.id === 'storm' ? 5 : 2) * Math.sin(x * 0.22 + this.t * 1.4) * this.cam.z / 10; }

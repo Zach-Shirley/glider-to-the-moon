@@ -7,5 +7,7 @@ export const regionArt = (id) => LAYERS.map((n) => `${id}/${n}`);
 export const THINGS = ['coin', 'big', 'fuel', 'gate', 'goose0', 'goose1', 'kite', 'storm', 'ice', 'rock', 'meteor', 'pillar_canyon', 'pillar_peaks', 'keep', 'flower'].map((n) => 'things/' + n);
 export const anchors = { nozzle: {}, scarf: {}, nose: {} };
 export const loadAnchors = () => fetch('art/craft.json').then((r) => r.json()).then((j) => Object.assign(anchors, j)).catch(() => {});
-/** Frees painted regions that are not near the player. */
-export function keepOnly(ids) { for (const k of store.keys()) { const id = k.split('/')[0]; if (['craft', 'things', 'props', 'hangar'].includes(id) || ids.includes(id)) continue; store.delete(k); } }
+/** Frees every picture not named here, by exact name or by the start of its name. */
+export function keepOnly(starts) { for (const k of store.keys()) if (!starts.some((s) => k.startsWith(s))) store.delete(k); }
+/** Megabytes of pictures held, once unpacked. */
+export const held = () => [...store.values()].reduce((n, i) => n + i.naturalWidth * i.naturalHeight * 4 / 1e6, 0);
