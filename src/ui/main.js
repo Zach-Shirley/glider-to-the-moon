@@ -26,8 +26,9 @@ async function toShop(result) {
 function land() { const b = bank(theme, save, run); store(); toShop(b); }
 // ---- words over the scene ----
 function toast(t, small = '', secs = 2) { const e = $('#toast'); e.innerHTML = ''; e.append(t); if (small) { const s = document.createElement('small'); s.textContent = small; e.append(s); } e.classList.add('on'); toastT = secs; }
-function hint(k) { if (k === hintKey) return; hintKey = k; const e = $('#hint'); e.classList.toggle('on', !!k); if (k) e.textContent = HINTS[k]; }
-function hints() { if (bot) return hint(''); if (save.runs > 3) return hint(run.state === 'aim' && !run.pulling && run.t > 5 ? 'aim' : ''); if (run.state === 'aim') return hint('aim'); if (run.air < 4) return hint('steer'); if (!run.burned && run.air < 12) return hint('burn'); hint(''); }
+function hint(k) { if (k === hintKey) return; hintKey = k; const e = $('#hint'); e.classList.toggle('on', !!k); if (k) e.textContent = HINTS[k][input.kind] || HINTS[k].all; }
+const c0 = () => run.c.fuel;
+function hints() { if (bot) return hint(''); if (save.runs > 3) return hint(run.state === 'aim' && !run.pulling && run.t > 5 ? 'aim' : ''); if (run.state === 'aim') return hint('aim'); if (run.air < 2.6) return hint('steer'); if (!run.burned && c0() > 0.05 && run.air < 14) return hint('burn'); hint(''); }
 // ---- what happened in the last step ----
 function events() {
   const c = run.c, P = view.pop.bind(view);
