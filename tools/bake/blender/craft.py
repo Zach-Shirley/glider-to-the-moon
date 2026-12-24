@@ -226,7 +226,7 @@ def body(n,lv):
         for x in(1.0,):
             for y in(-.62,.62): wheel(x,y,-1.0,.33,dk,go); beam((x,y*.95,-1),(x-.35,y*.6,-.45),.07,fr); beam((x,y*.95,-1),(x+.35,y*.6,-.45),.07,fr)
         beam((1.0,-.6,-1),(1.0,.6,-1),.06,fr); beam((-2.5,0,-.05),(-2.75,0,-.35),.07,fr)
-        p=onhull(at,-1.45,2)+Vector((0,-.05,0)); lathe([(.02,-.03),(.33,-.02),(.33,.03),(.02,.03)],two,p,'y',24,r=(0,0,-.17)); star(p+Vector((0,-.06,0)),.2,go if lv==2 else sk,.03)
+        p=onhull(at,-1.45,2)+Vector((0,-.05,0)); lathe([(.02,-.03),(.33,-.02),(.33,.03),(.02,.03)],two,p,'y',24,r=(0,0,-.17)); star(p+Vector((0,-.06,0)),.2,go if lv==2 else cloth('2f6f96','215273'),.03)
         if lv==2:
             for an in(-26,-18): tube([onhull(at,x,an,1.02) for x in np.linspace(-2.6,2.6,24)],.028,two)
             for sd in(-1,): 
@@ -262,7 +262,7 @@ def body(n,lv):
             for j in range(N+1): t=i/K*1.15; a=pi*j/N; v.append((.35+1.0*math.cos(t*pi/2.3)*.98,-.44*math.cos(a)*math.sin(min(pi/2,t*pi/2+.12)),.46+.62*math.sin(a)*math.sin(min(pi/2,t*pi/2+.12))))
         f=[(i*(N+1)+j,i*(N+1)+j+1,(i+1)*(N+1)+j+1,(i+1)*(N+1)+j) for i in range(K) for j in range(N)]; obj(v,f,mat('cfeaf5','9cc6dc',.1,glow=.12,alpha=.38),angle=180)
         tube([v[K*(N+1)+j] for j in range(N+1)],.04,M(4,'frame')); ring((.45,0,.48),.5,.06,M(4,'frame'),'z',28,(1.7,.85)); ball((.35,0,.46),.5,dk,(1.5,.8,.12))
-        p=onhull(at,-1.9,22,1.0); star(p+Vector((0,-.03,0)),.27,two if lv==1 else go,.04)
+        p=onhull(at,-1.9,22,1.0); star(p+Vector((0,-.03,0)),.27,go,.04)
         for x in(-1.0,): p=onhull(at,x,0); box(p+Vector((.0,-.06,-.2)),(.95,.14,.26),M(4,'frame'),(0,.04,0),.08); box(p+Vector((.47,-.1,-.2)),(.08,.14,.22),dk,b=.02)
         juniper(.25,.42,.92); NOSE[n]=px((3.83,0,-.1))
     else:

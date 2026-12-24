@@ -8,9 +8,9 @@ export function newSave(theme) {
   for (const t of theme.tracks) s.lv[t.id] = 0;
   topUpJobs(theme, s); return s;
 }
-// Two quiet helpers, both shown to the player. Thrift: when a flight leaves you unable to buy anything, prices drop 15% until you do.
+// Two quiet helpers, both shown to the player. Thrift: when a flight leaves you unable to buy anything, prices drop 24% a flight until you do.
 // Tailwind: after ten flights without reaching the next beacon, the air there gets a little easier each time.
-const off = (s) => Math.pow(0.85, s.thrift || 0);
+const off = (s) => Math.pow(0.76, s.thrift || 0);
 export const tailwind = (s) => Math.min(0.4, 0.03 * Math.max(0, (s.tries || 0) - 10));
 export const cap = (theme, s) => s.stage * theme.perStage;
 export const trackCost = (theme, s, id) => nice(theme.tracks.find((t) => t.id === id).cost * Math.pow(theme.growth, s.lv[id]) * off(s));
