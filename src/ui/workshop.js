@@ -44,7 +44,7 @@ export class Workshop {
   }
   choice(k, w, n) { const s = this.s, ok = w.stage <= n; return `<button class="item" data-${k}="${w.id}" aria-pressed="${s[k] === w.id}" ${ok ? '' : 'disabled'}><canvas width="148" height="108" data-t="${k}:${w.id}"></canvas><span><b>${w.name}</b><small>${ok ? w.line : `Needs the ${this.th.craft[w.stage - 1].name}`}</small></span></button>`; }
   draw(bought) {
-    const t = $('#tab', this.el), y = t.scrollTop; t.innerHTML = this.rows(); t.scrollTop = y; for (const b of this.el.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === this.tab);
+    const t = $('#tab', this.el), y = t.scrollTop; t.innerHTML = this.rows(); t.scrollTop = y; for (const b of this.el.querySelectorAll('[data-tab]')) { b.setAttribute('aria-selected', b.dataset.tab === this.tab); if (b.dataset.tab === 'fit') b.classList.toggle('dot', offers(this.th, this.s).some((o) => o.kind === 'gadget' && o.cost <= this.s.money)); }
     for (const c of t.querySelectorAll('canvas[data-t]')) this.thumbFor(c); if (bought) { const b = t.querySelector(`[data-buy="${bought}"]`); if (b) { b.classList.add('bought'); if (matchMedia('(pointer:fine)').matches) b.focus({ preventScroll: true }); } } $('#cname').textContent = this.th.craft[this.s.stage - 1].name; this.showCash();
   }
   thumbFor(c) {

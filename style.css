@@ -40,6 +40,7 @@ h1,h2,h3{font-weight:700;line-height:1.1;text-wrap:balance}
 #title p{font-size:20px;max-width:25em;text-shadow:0 2px 0 #2b1424cc}
 #title .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
 /* workshop */
+#tabs .dot::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-left:7px;vertical-align:2px}
 #shop{position:fixed;inset:0;display:grid;grid-template:auto 1fr auto/minmax(0,1fr) min(452px,40vw);background:#3a1c2c center/cover no-repeat}
 #res{grid-area:1/1;padding:18px 20px 0;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
 .card{background:#2b1424dd;border-radius:var(--soft);padding:13px 18px}
@@ -65,7 +66,7 @@ h1,h2,h3{font-weight:700;line-height:1.1;text-wrap:balance}
 .pips{display:flex;gap:4px;margin-top:4px}.pips i{width:19px;height:7px;border-radius:4px;background:#2b1424}.pips i.on{background:var(--gold)}
 .next{grid-template-columns:128px 1fr;background:#7a2b36;padding:6px 13px}.next canvas{width:128px;height:78px}.next.can{background:#b0432f}.next .cost{display:inline-block;margin-top:5px}
 .next .bar{height:8px;border-radius:5px;background:#2b1424;margin-top:7px;overflow:hidden}.next .bar i{display:block;height:100%;background:var(--gold)}
-.keeps{display:grid;gap:6px}.keep{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:#54273d;border-radius:14px;padding:7px 11px;font-size:15px}.keep img{width:44px;height:42px}.keep.no{opacity:.6}.keep.no img{filter:brightness(0) opacity(.4)}.keep small{color:var(--dim);display:block}
+.keeps{display:grid;gap:6px}.keep{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:#54273d;border-radius:14px;padding:7px 11px;font-size:15px}.keep img{width:44px;height:42px}.keep.no{background:#47213590}.keep.no img{filter:brightness(0) opacity(.4)}.keep small{color:var(--dim);display:block}
 #modal{position:fixed;inset:0;display:grid;place-items:center;background:#1d0d19cc;padding:18px;overflow:auto}
 #modal .box{background:var(--plum2);border-radius:26px 32px 24px 34px/30px 25px 34px 26px;width:min(560px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain}
 #modal .box>div{padding:20px 26px 24px}#modal .pic{height:210px;background:center 62%/cover;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
