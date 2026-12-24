@@ -1,0 +1,16 @@
+{
+  "name": "glider-to-the-moon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A launch-and-upgrade game: relight seven beacons from an orchard to the moon.",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node --test tests/*.test.js",
+    "sim": "node tools/sim.js"
+  },
+  "devDependencies": {
+    "@fontsource/averia-serif-libre": "^5.3.1",
+    "playwright": "^1.66.1"
+  }
+}
