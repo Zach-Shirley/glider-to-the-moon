@@ -115,9 +115,9 @@ def tail(n,lv):
         for i in range(N+1): a=math.radians(310-250*i/N); q=.60*R; o.append((c[0]+.42*R*math.cos(math.radians(5))+q*1.02*math.cos(a)*1.0,c[1]+.02*R+q*1.18*math.sin(a)))
         v=[(a,yy,b) for yy in(-.06,.06) for a,b in o]; L=len(o); f=[]
         for i in range(N): j=2*N+1-i; f+=[(i,i+1,j-1,j),(L+i,L+i+1,L+j-1,L+j)]
-        f+=[(i,(i+1)%L,L+(i+1)%L,L+i) for i in range(L)]; obj(v,f,go)
+        f+=[(i,(i+1)%L,L+(i+1)%L,L+i) for i in range(L)]; obj(v,f,mat('ffd070','e0963c',.35,.25,glow=.12))
         beam((x+.9,0,z-.05),(x-.25,0,z+.02),.12,fr)
-        if lv>1: star((x+.2*k,-.02,z+.8*k),.24*k,glow('fff2c0',2.2),.05)
+        if lv>1: tube([(x+.2*k,0,z+1.42*k),(x+.2*k,0,z+.95*k)],.02,go); star((x+.2*k,-.02,z+.8*k),.24*k,glow('fff2c0',2.2),.05)
         if lv>2:
             for a in(.0,.35,.7): ball((x-.95,0,z+.3+a*1.2),.06,glow('ffe9a0',3))
     # stabilisers either side
@@ -163,7 +163,7 @@ def engine(n,kind,lv):
         if n==1: lathe([(.3,.35),(.46+.05*lv,-.3),(.49+.05*lv,-.36)],metal('9fb0b8','6f828c'),(X,0,Z),'x',24); ring((X-.36,0,Z),.49+.05*lv,.03,metal('c8d4d8'),'x')
         else: lathe([(.1,.5),(.42*g+.03*lv,.3),(.42*g+.05*lv,-.35)],{2:dark,3:M(3,'frame'),4:M(4,'frame'),5:mat('26305f','1a2148',.4,.3)}[n],(X,0,Z),'x',28); ring((X-.35,0,Z),.42*g+.055*lv,.045,go,'x')
         for i,(y,z) in enumerate(pat):
-            y*=g;z*=g; L=.95+.12*((i*2)%3); m={1:[red,blue,cream][i%3],2:[red,cream][i%2],3:[M(3,'trim'),M(3,'skin')][i%2],4:[M(4,'skin'),two][i%2],5:glow(['bfe4ff','d9c8ff','fff0b8'][i%3],1.0)}[n]
+            y*=g;z*=g; L=.95+.12*((i*2)%3); m={1:[red,blue,cream][i%3],2:[red,cream][i%2],3:[M(3,'trim'),M(3,'skin')][i%2],4:[M(4,'skin'),two][i%2],5:mat(['a8d8ff','c4a8ff','ffe28a'][i%3],['6f9ee8','8f70d8','e8a848'][i%3],.25,glow=.38)}[n]
             if n==5: lathe([(r*.8,-.2),(r,-.6),(.01,-L-.25)],m,(X,y,Z+z),'x',6)
             else:
                 cyl((X,y,Z+z),(X-L,y,Z+z),r,m); cyl((X-L+.22,y,Z+z),(X-L+.1,y,Z+z),r*1.07,go)

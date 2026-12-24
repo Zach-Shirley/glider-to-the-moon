@@ -53,7 +53,7 @@ def launcher(n):
         for i in range(7): a=i*.9; ball((-3.7+.3*math.cos(a),1.45+.25*math.sin(a),.85),.2,mat('a59a94','776e70'),n=10)
         tube(smoothp([(-2.95,1.45,2.1),(-2.4,.8,1.0),(-2.7,.2,-.1)],8),.035,ROPE())
     if n==3:
-        for y in(.2,1.1): tube([(-4.6,y,rz(-4.6)),(4.8,y,rz(4.8))],.075,metal('b5bfca','7d889a'))
+        for y in(.2,1.1): tube([(-4.6,y,rz(-4.6)),(4.6,y,rz(4.6))],.075,metal('b5bfca','7d889a'))
         for i in range(13): x=-4.4+i*.75; beam((x,.0,rz(x)-.12),(x,1.35,rz(x)-.12),.14,w2)
         for x in(-3.2,-.8,1.6,4.0): beam((x-.35,.3,G(.3)),(x,.3,rz(x)-.15),.15,metal('c9713a','96481f')); beam((x+.35,.3,G(.3)),(x,.3,rz(x)-.15),.15,metal('c9713a','96481f')); box((x,.3,G(.3)+.05),(1.0,.6,.16),ir)
         P=[]; N=170
@@ -62,20 +62,19 @@ def launcher(n):
         tube([(-3.4,1.4,G(1.4)),(-3.7,1.4,1.0)],.07,w1); ball((-3.72,1.4,1.1),.17,mat('d8402f'))
         q=(-2.3,1.9,G(1.9)+.8); ring(q,.6,.08,ir); [tube([(q[0]-.6*math.cos(a),q[1],q[2]-.6*math.sin(a)),(q[0]+.6*math.cos(a),q[1],q[2]+.6*math.sin(a))],.04,ir) for a in(0,pi/3,2*pi/3)]
     if n==4:
-        beam((-4.8,.6,rz(-4.8)-.22),(4.9,.6,rz(4.9)-.22),.8,ir,.34)
-        for y in(.3,.95): tube([(-4.8,y,rz(-4.8)),(4.9,y,rz(4.9))],.07,metal('d4dce6','9aa6b8'))
+        beam((-4.8,.6,rz(-4.8)-.22),(4.6,.6,rz(4.6)-.22),.8,ir,.34)
+        for y in(.3,.95): tube([(-4.8,y,rz(-4.8)),(4.6,y,rz(4.6))],.07,metal('d4dce6','9aa6b8'))
         for x in(-3.4,-1,1.4,3.8): beam((x-.5,.4,G(.4)),(x,.4,rz(x)-.3),.18,ir); beam((x+.5,.4,G(.4)),(x,.4,rz(x)-.3),.18,ir)
         lathe([(.3,-.05),(.42,0),(.42,1.7),(.3,1.75)],metal('b5202c','861420'),(-4.75,.6,rz(-4.75)+.55),'x',24,r=(0,-math.atan(SL),0)); 
         for d in(.15,.85,1.55): ring((-4.75+d,.6,rz(-4.75+d)+.55),.44,.04,go,'x')
         tube([(-3.1,.6,rz(-3.1)+.55),(-2.6,.6,rz(-2.6)+.55)],.11,metal('d4dce6','9aa6b8')); box((-2.55,.6,rz(-2.5)+.5),(.2,1.0,.9),ir,b=.06)
-        q=(-3.6,2.4,0); lathe([(.75,G(2.4)),(.8,G(2.4)+.2),(.8,1.4),(.62,1.75),(.3,1.95)],metal('c9713a','96481f'),q,'z',28)
-        for z in(G(2.4)+.5,-.6,.3,1.3): ring((q[0],q[1],z),.81,.045,go,'z')
-        lathe([(.16,0),(.16,1.1),(.26,1.2),(.26,1.3)],ir,(q[0]+.0,q[1],1.85),'z',18); lathe([(.24,-.05),(.24,.03)],go,(q[0]+.15,q[1]-.82,.85),'y',20); ball((q[0]+.15,q[1]-.86,.85),.18,mat('fff4d8',glow=.3),(1,.2,1)); ball((q[0]+.1,q[1]-.8,-.95),.28,glow('ff8a3a',2.4),(1,.2,.8))
-        tube(smoothp([(q[0]+.7,q[1],1.1),(-2.3,2.0,.9),(-2.4,1.4,-.4),(-3.2,.9,rz(-3.2)+.6)],8),.1,go)
-        for i in range(3): blob((-3.4+.35*i,2.4,3.2+.02*i),.18+.05*i,mat('f4ece4',alpha=.9),4)
+        q=(-3.6,2.4,0); lathe([(.75,G(2.4)),(.8,G(2.4)+.2),(.8,.55),(.62,.9),(.3,1.1)],metal('c9713a','96481f'),q,'z',28)
+        for z in(G(2.4)+.5,-1.0,-.3,.45): ring((q[0],q[1],z),.81,.045,go,'z')
+        lathe([(.16,0),(.16,.9),(.26,1.0),(.26,1.1)],ir,(q[0]+.0,q[1],1.0),'z',18); lathe([(.24,-.05),(.24,.03)],go,(q[0]+.15,q[1]-.82,.1),'y',20); ball((q[0]+.15,q[1]-.86,.1),.18,mat('fff4d8',glow=.3),(1,.2,1)); ball((q[0]+.1,q[1]-.8,-1.5),.28,glow('ff8a3a',2.4),(1,.2,.8))
+        tube(smoothp([(q[0]+.7,q[1],.35),(-2.3,2.0,.25),(-2.4,1.4,-.4),(-3.2,.9,rz(-3.2)+.6)],8),.1,go)
     if n==5:
         nb=mat('2c3a78','1b2350',.35,.35); gl=glow('a8d4ff',1.5)
-        for y in(.15,1.15): tube([(-4.8,y,rz(-4.8)),(4.9,y,rz(4.9))],.085,go)
+        for y in(.15,1.15): tube([(-4.8,y,rz(-4.8)),(4.6,y,rz(4.6))],.085,go)
         for i in range(17): x=-4.6+i*.58; beam((x,.15,rz(x)-.03),(x,1.15,rz(x)-.03),.1,glow('bfe4ff',1.3) if i%2 else go)
         for x in(-3.4,-.6,2.2,4.3): tube(smoothp([(x-.7,.6,G(.6)),(x-.2,.6,(GZ+rz(x))/2),(x,.6,rz(x)-.1)],6),.13,nb); lathe([(.4,0),(.3,.15)],go,(x-.7,.6,G(.6)),'z',18)
         for x,s in((-3.7,1.45),(1.7,1.7),(4.0,1.95)):
@@ -147,7 +146,6 @@ def beacon(n,on):
         door(0,2.6,1.1,1.8,mat('2f4a66'),-2.45); 
         for z,y in((6.8,-2.18),(10.0,-2.0),(13.4,-1.75)): lathe([(.42,-.1),(.42,.06)],GO(),(0,y,z),'y',20); ball((0,y-.08,z),.32,WIN() if on else mat('4a566c'),(1,.3,1))
         lampbox(17.6,1.65,on,ir,rd,roofh=2.0); tube([(0,0,22),(0,0,24)],.06,ir)
-        for i in range(9): ring((-2.62+.02*i,-.3,3.2+i*1.4),.0001+.2,.04,ir,'y',10)
         for s in(-1,1): tube(smoothp([(s*2.1,-.6,17.3),(s*3.6,-.8,9),(s*4.4,-1,2.2)],8),.045,ir)
     if n==5:
         tb,tb2=wood('6e4432','4a2c24',2),wood('8b5a3e','613a2a',2); sn=mat('eef4ff','b9cdf0',.9); sh=wood('4a5a80','313c5c'); q=random.Random(6)
@@ -176,7 +174,7 @@ def beacon(n,on):
     if n==7:
         ms=mat('d9dce8','9aa0bd',.85); dk=mat('46507e','2c3560',.6); go=GO(); q=random.Random(9)
         lathe([(4.6,0),(4.3,.5),(3.4,.7)],ms,(0,0,0),'z',30); lathe([(3.4,.6),(3.1,1.4),(2.6,1.5)],dk,(0,0,0),'z',30)
-        prof=[(2.2,1.4),(1.55,5),(1.35,9),(1.6,12.4)]; lathe(prof,ms,(0,0,0),'z',28)
+        lathe([(1.5,12.3),(1.95,12.7),(1.95,13.0),(1.1,13.6)],go,(0,0,0),'z',28); prof=[(2.2,1.4),(1.55,5),(1.35,9),(1.6,12.4)]; lathe(prof,ms,(0,0,0),'z',28)
         for z,r in((2.4,2.0),(5.4,1.5),(8.6,1.37),(11.4,1.5)): lathe([(r*1.05,-.3),(r*1.05,.3)],dk,(0,0,z),'z',28); ring((0,0,z+.32),r*1.05,.07,go,'z'); ring((0,0,z-.32),r*1.05,.07,go,'z')
         door(0,1.5,1.0,1.7,dk,-2.1); 
         for z,y in((7.1,-1.42),(10.1,-1.42)): star((0,y-.05,z),.45,glow('ffe9a8',2.4) if on else go,.1)
@@ -202,6 +200,8 @@ def ferry():
     lathe([(0.05,-.9),(.5,-.3),(.9,.5)],go,(-13.8,0,3.6),'x',20)
     for s in(-1,1): obj([(9.5,s*2.2,3.7),(13.4,s*1.1,3.9),(15,s*4.0,4.0),(12.6,s*4.4,3.9)],[(0,1,2,3)],rd,solid=.18,bevel=.05)
     obj([(9.6,0,6.0),(13.2,0,4.9),(15,0,8.2),(12.7,0,8.6)],[(0,1,2,3)],rd,solid=.18,bevel=.05); obj([(9.6,0,1.4),(13.2,0,2.7),(14.8,0,-.2),(12.6,0,-.6)],[(0,1,2,3)],rd,solid=.18,bevel=.05)
+    for o in bpy.context.scene.collection.objects:
+        if o.type in('MESH','CURVE'): o.location.z+=.95
     # hull and two decks
     h=loft([(-9.4,-3.1,.12,.3),(-8,-3.6,1.1,.8),(-4,-3.9,1.75,1.1),(3,-3.9,1.75,1.1),(6.4,-3.7,1.3,.85),(7.2,-3.5,.7,.5)],rd,pow_=2.6); band(h,-4,go,.06); band(h,0,go,.06); band(h,3.4,go,.06)
     box((-.6,0,-2.95),(14.6,3.7,.2),w); box((-.4,0,-2.05),(12.4,3.0,1.7),mat('fbecc8','dcc49a',.8),b=.12); box((-.4,0,-1.1),(13.6,3.6,.18),w); box((-.8,0,-.35),(7.6,2.4,1.3),mat('fbecc8','dcc49a',.8),b=.12); box((-.8,0,.36),(8.4,2.8,.16),rd)
@@ -211,7 +211,7 @@ def ferry():
     for i in range(24): x=-8+i*.64; beam((x,-1.85,-2.9),(x,-1.85,-2.3),.06,go)
     tube([(-8,-1.85,-2.3),(6.8,-1.85,-2.3)],.06,go)
     for x in(-7.2,-3,2,6): 
-        for y in(-1.6,1.6): tube([(x,y,-2.8),(x*1.05,y*1.6,1.2)],.045,ROPE())
+        for y in(-1.6,1.6): tube([(x,y,-2.8),(x*1.05,y*1.6,2.2)],.045,ROPE())
     ring((7.9,0,-3.5),.2,.1,go,'x'); [obj([(7.9,0,-3.5),(7.95,1.9*math.cos(a)-.3*math.sin(a),-3.5+1.9*math.sin(a)+.3*math.cos(a)),(7.85,1.9*math.cos(a)+.3*math.sin(a),-3.5+1.9*math.sin(a)-.3*math.cos(a))],[(0,1,2)],go,solid=.1) for a in(.4,.4+2*pi/3,.4+4*pi/3)]
     ball((-9.6,0,-2.7),.45,glow('ffe9a8',4)); 
     t=bpy.data.curves.new('t','FONT'); t.body='MARIGOLD'; t.size=1.0; t.extrude=.03; t.align_x='CENTER'; t.align_y='CENTER'; t.materials.append(glow('ffe2a0',1.0)); o=bpy.data.objects.new('t',t); bpy.context.scene.collection.objects.link(o); o.location=(-.4,-1.86,-3.72); o.rotation_euler=(pi/2,0,0)
@@ -314,7 +314,7 @@ def prop(k):
     if k=='skychapel':
         rk=mat('d9a7a4','a8788c',.9); lathe([(.2,-3.2),(1.6,-1.8),(3.4,-.4),(3.7,0),(3,.25)],rk,(0,0,3.2),'z',10); [blob((3*math.cos(a),2.6*math.sin(a),3.4),.5,mat('9fbf86','6f9468',.95),3) for a in np.linspace(0,2*pi,11)]; mb=mat('fbeee6','e2bfc4',.6); rs=mat('e58f9a','b8637a',.6); gable((.7,0,3.4),(3.4,2.4,2.0),1.6,mb,rs); box((-1.5,0,5.2),(1.5,1.5,3.8),mb); lathe([(1.25,0),(.04,2.4)],rs,(-1.5,0,7.1),'z',4,r=(0,0,pi/4)); ball((-1.5,0,9.6),.14,go); lathe([(.12,.3),(.3,-.1),(.38,-.25)],go,(-1.5,-.8,6.3),'z',16); door(-1.5,3.4,.7,1.2,rs,-.78); [win(.3+i*1.2,4.6,.5,1.0,-1.24,go) for i in range(2)]
     if k=='moonhut':
-        ms=mat('d9dce8','9aa0bd',.85); dk=mat('46507e','2c3560',.6); lathe([(2.6,0),(2.6,.4)],dk,(0,0,0),'z',28); ball((0,0,.3),2.4,ms,(1,1,.95),n=32); [ring((0,0,z),math.sqrt(max(.1,2.4**2-((z-.3)/.95)**2))+.02,.06,go,'z',32) for z in(.8,1.7)]; cyl((0,-1.6,.95),(0,-2.75,.95),.8,dk); lathe([(.62,-.05),(.62,.05)],go,(0,-2.78,.95),'y',20); ball((0,-2.8,.95),.52,WIN(),(1,.2,1)); ball((1.45,-1.6,1.4),.4,WIN(),(1,.6,1)); tube([(-1.0,0,2.3),(-1.0,0,4.4)],.06,go); star((-1.0,0,4.7),.35,glow('ffe9a8',2.5),.08)
+        ms=mat('d9dce8','9aa0bd',.85); dk=mat('46507e','2c3560',.6); lathe([(2.6,0),(2.6,.4)],dk,(0,0,0),'z',28); lathe([(2.4*math.cos(t),.3+2.28*math.sin(t)) for t in np.linspace(0,pi/2,14)],ms,(0,0,0),'z',36); [ring((0,0,z),math.sqrt(max(.1,2.4**2-((z-.3)/.95)**2))+.02,.06,go,'z',32) for z in(.8,1.7)]; cyl((0,-1.6,.95),(0,-2.75,.95),.8,dk); lathe([(.62,-.05),(.62,.05)],go,(0,-2.78,.95),'y',20); ball((0,-2.8,.95),.52,WIN(),(1,.2,1)); ball((1.45,-1.6,1.4),.4,WIN(),(1,.6,1)); tube([(-1.0,0,2.3),(-1.0,0,4.4)],.06,go); star((-1.0,0,4.7),.35,glow('ffe9a8',2.5),.08)
     if k=='telescope':
         dk=mat('46507e','2c3560',.6); [beam((1.1*math.cos(a),1.1*math.sin(a),0),(0,0,2.2),.15,go) for a in(.6,2.7,4.8)]; ball((0,0,2.3),.32,dk); d=Vector((.8,-.05,.6)).normalized(); o=Vector((0,0,2.6)); cyl(o-d*1.5,o+d*.4,.32,dk); cyl(o+d*.3,o+d*2.3,.42,dk); [cyl(o+d*q,o+d*(q+.14),r,go) for q,r in((-1.5,.37),(.3,.48),(2.2,.5))]; cyl(o-d*1.9,o-d*1.5,.16,go); ball(o+d*2.3,.38,glow('bfe0ff',1.2),(1,1,.5))
 PROPS='windmill farmhouse cottage stilthouse jetty sailboat ropebridge canyonhut lightship buoy chalet watchtower skychapel moonhut telescope'.split()
@@ -323,11 +323,11 @@ def go_(want):
     jf=os.path.join(ROOT,'.tmp','raw','props.json')
     for nm in ALL:
         if not any(nm==w or nm.startswith(w) for w in want): continue
-        clear(); INFO.clear(); R.seed(7); J=json.load(open(jf)) if os.path.exists(jf) else {}
+        clear(); INFO.clear(); NSC[0]=.3 if nm.startswith('beacon') or nm=='ferry' else 1 if nm[:2] in('la','g_') else .5; R.seed(7); J=json.load(open(jf)) if os.path.exists(jf) else {}
         if nm.startswith('launch'): view(18,14,1024,640,100,level=True); launcher(int(nm[-1]))
         elif nm.startswith('g_'): view(18,14,1024,640,100,level=True); gadget(nm[2:])
-        elif nm.startswith('beacon'): view(9,16,720,1080,40,(0,0,12.6),True); beacon(int(nm[7]),nm.endswith('on'))
-        elif nm=='ferry': view(5,-14,1100,560,32,(0,0,1.6),True); ferry()
+        elif nm.startswith('beacon'): view(9,16,720,1080,40,(0,0,11.9),True); beacon(int(nm[7]),nm.endswith('on'))
+        elif nm=='ferry': view(5,-14,1100,560,32,(0,0,2.0),True); ferry()
         else: view(10,16,900,720,60,(0,0,5),True); prop(nm)
-        render(nm); c=bpy.context.scene.render; b=px((0,0,0)); J[nm]=dict(size=[c.resolution_x,c.resolution_y],base=[c.resolution_x/2+b[0],c.resolution_y/2+b[1]],ppm=V['ppm'],**{k:[c.resolution_x/2+px(v)[0],c.resolution_y/2+px(v)[1]] for k,v in INFO.items()}); json.dump(J,open(jf,'w'),indent=1); print('T',nm)
+        render(nm); NSC[0]=1; c=bpy.context.scene.render; b=px((0,0,0)); J[nm]=dict(size=[c.resolution_x,c.resolution_y],base=[c.resolution_x/2+b[0],c.resolution_y/2+b[1]],ppm=V['ppm'],**{k:[c.resolution_x/2+px(v)[0],c.resolution_y/2+px(v)[1]] for k,v in INFO.items()}); json.dump(J,open(jf,'w'),indent=1); print('T',nm)
 if __name__=='__main__': setup(); go_(WANT)

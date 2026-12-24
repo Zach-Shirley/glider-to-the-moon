@@ -48,13 +48,14 @@ def clear():
 def render(name):
     bpy.context.scene.render.filepath=os.path.join(OUT,name+'.png'); bpy.ops.render.render(write_still=True)
 # ---- materials: flat colour with broad soft variation and contact darkening
+NSC=[1.0] # texture size: smaller for big objects
 def mat(col,col2=None,rough=.7,metal=0,glow=0,alpha=1,scale=1.6,stretch=(1,1,1),kind=''):
-    k=(col,col2,rough,metal,glow,alpha,scale,stretch,kind)
+    k=(col,col2,rough,metal,glow,alpha,scale,stretch,kind,NSC[0])
     if k in _m: return _m[k]
     m=bpy.data.materials.new('m'); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links; b=N['Principled BSDF']
     c1=lin(col); c2=lin(col2) if col2 else [x*.62 for x in c1]
     tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=stretch
-    nz=N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=scale; nz.inputs['Detail'].default_value=2
+    nz=N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=scale*NSC[0]; nz.inputs['Detail'].default_value=2
     rp=N.new('ShaderNodeValToRGB'); rp.color_ramp.elements[0].position=.36; rp.color_ramp.elements[1].position=.62
     rp.color_ramp.elements[0].color=(*c2,1); rp.color_ramp.elements[1].color=(*c1,1)
     L.new(tc.outputs['Object'],mp.inputs[0]); L.new(mp.outputs[0],nz.inputs['Vector']); L.new(nz.outputs[0],rp.inputs[0]); out=rp.outputs[0]
@@ -71,7 +72,7 @@ def cloth(c,c2=None): return mat(c,c2,.95,scale=1.1)
 def metal(c,c2=None,r=.38): return mat(c,c2,r,.55,scale=1.2)
 def glow(c,s=2.2):
     # keep the colour: past about 1.3 the picture clips to white
-    k=('glow',c,s)
+    k=('glow',c,s,NSC[0])
     if k in _m: return _m[k]
     m=mat(c,c,.6,glow=1,scale=1.61+s*.0001); b=m.node_tree.nodes['Principled BSDF']; m.node_tree.links.remove(b.inputs['Base Color'].links[0]); b.inputs['Base Color'].default_value=(*[x*.12 for x in lin(c)],1); b.inputs['Emission Strength'].default_value=min(s,1.0) if s<1 else 1+.05*min(s,6); _m[k]=m; return m
 # ---- geometry

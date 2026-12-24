@@ -161,6 +161,42 @@
     -384,
     8
    ]
+  ],
+  "s5_engine_steady_1": [
+   [
+    -372,
+    11
+   ]
+  ],
+  "s5_engine_burst_1": [
+   [
+    -369,
+    11
+   ]
+  ],
+  "s5_engine_steady_2": [
+   [
+    -380,
+    11
+   ]
+  ],
+  "s5_engine_burst_2": [
+   [
+    -369,
+    11
+   ]
+  ],
+  "s5_engine_steady_3": [
+   [
+    -387,
+    11
+   ]
+  ],
+  "s5_engine_burst_3": [
+   [
+    -369,
+    11
+   ]
   ]
  },
  "scarf": {
@@ -195,6 +231,14 @@
   "s4_body_2": [
    -28,
    -77
+  ],
+  "s5_body_1": [
+   -33,
+   -86
+  ],
+  "s5_body_2": [
+   -33,
+   -86
   ]
  },
  "nose": {
@@ -213,6 +257,253 @@
   "s4": [
    374,
    10
+  ],
+  "s5": [
+   318,
+   -38
   ]
- }
+ },
+ "props": {
+  "beacon_1_off": {
+   "ppm": 40,
+   "w": 502,
+   "h": 922,
+   "sink": 25,
+   "lamp": [
+    -33,
+    -753
+   ]
+  },
+  "beacon_1_on": {
+   "ppm": 40,
+   "w": 502,
+   "h": 922,
+   "sink": 25,
+   "lamp": [
+    -33,
+    -753
+   ]
+  },
+  "beacon_2_off": {
+   "ppm": 40,
+   "w": 490,
+   "h": 912,
+   "sink": 19,
+   "lamp": [
+    -33,
+    -757
+   ]
+  },
+  "beacon_2_on": {
+   "ppm": 40,
+   "w": 490,
+   "h": 912,
+   "sink": 19,
+   "lamp": [
+    -33,
+    -757
+   ]
+  },
+  "beacon_3_off": {
+   "ppm": 40,
+   "w": 438,
+   "h": 918,
+   "sink": 40,
+   "lamp": [
+    -34,
+    -789
+   ]
+  },
+  "beacon_3_on": {
+   "ppm": 40,
+   "w": 438,
+   "h": 918,
+   "sink": 40,
+   "lamp": [
+    -34,
+    -789
+   ]
+  },
+  "beacon_4_off": {
+   "ppm": 40,
+   "w": 444,
+   "h": 1018,
+   "sink": 65,
+   "lamp": [
+    -33,
+    -809
+   ]
+  },
+  "beacon_4_on": {
+   "ppm": 40,
+   "w": 444,
+   "h": 1018,
+   "sink": 65,
+   "lamp": [
+    -33,
+    -809
+   ]
+  },
+  "beacon_5_off": {
+   "ppm": 40,
+   "w": 420,
+   "h": 921,
+   "sink": 65,
+   "lamp": [
+    -32,
+    -776
+   ]
+  },
+  "beacon_5_on": {
+   "ppm": 40,
+   "w": 420,
+   "h": 921,
+   "sink": 65,
+   "lamp": [
+    -32,
+    -776
+   ]
+  },
+  "beacon_6_off": {
+   "ppm": 40,
+   "w": 536,
+   "h": 941,
+   "sink": 5,
+   "lamp": [
+    -35,
+    -794
+   ]
+  },
+  "beacon_6_on": {
+   "ppm": 40,
+   "w": 536,
+   "h": 941,
+   "sink": 5,
+   "lamp": [
+    -35,
+    -794
+   ]
+  },
+  "beacon_7_off": {
+   "ppm": 40,
+   "w": 400,
+   "h": 921,
+   "sink": 33,
+   "lamp": [
+    -18,
+    -728
+   ]
+  },
+  "beacon_7_on": {
+   "ppm": 40,
+   "w": 400,
+   "h": 921,
+   "sink": 33,
+   "lamp": [
+    -18,
+    -728
+   ]
+  },
+  "windmill": {
+   "ppm": 60,
+   "w": 568,
+   "h": 648,
+   "sink": 27,
+   "hub": [
+    -48,
+    -403
+   ]
+  },
+  "farmhouse": {
+   "ppm": 60,
+   "w": 514,
+   "h": 362,
+   "sink": 35
+  },
+  "cottage": {
+   "ppm": 60,
+   "w": 370,
+   "h": 321,
+   "sink": 26
+  },
+  "stilthouse": {
+   "ppm": 60,
+   "w": 478,
+   "h": 422,
+   "sink": 22
+  },
+  "jetty": {
+   "ppm": 60,
+   "w": 506,
+   "h": 194,
+   "sink": 12
+  },
+  "sailboat": {
+   "ppm": 60,
+   "w": 380,
+   "h": 515,
+   "sink": 2
+  },
+  "ropebridge": {
+   "ppm": 60,
+   "w": 808,
+   "h": 427,
+   "sink": 12
+  },
+  "canyonhut": {
+   "ppm": 60,
+   "w": 392,
+   "h": 318,
+   "sink": 34
+  },
+  "lightship": {
+   "ppm": 60,
+   "w": 604,
+   "h": 597,
+   "sink": 18
+  },
+  "buoy": {
+   "ppm": 60,
+   "w": 194,
+   "h": 259,
+   "sink": 5
+  },
+  "chalet": {
+   "ppm": 60,
+   "w": 522,
+   "h": 448,
+   "sink": 40
+  },
+  "watchtower": {
+   "ppm": 60,
+   "w": 286,
+   "h": 597,
+   "sink": 19
+  },
+  "skychapel": {
+   "ppm": 60,
+   "w": 458,
+   "h": 585,
+   "sink": 5
+  },
+  "moonhut": {
+   "ppm": 60,
+   "w": 324,
+   "h": 334,
+   "sink": 31
+  },
+  "telescope": {
+   "ppm": 60,
+   "w": 240,
+   "h": 280,
+   "sink": 16
+  }
+ },
+ "propsNote": "Pixels from bottom centre of the trimmed picture, y down (so lamps are negative). sink: how far the picture reaches below the ground point.",
+ "gadgetNose": [
+  322,
+  8
+ ],
+ "gadgetNoseNote": "g_ram and g_whirligig are drawn for a nose at gadgetNose. Shift them by nose[sN] minus gadgetNose.",
+ "launchAngle": 8
 }
