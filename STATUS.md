@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-23, evening. Local only, not published.
+Updated 2026-12-23, evening. Live at https://zach-shirley.github.io/glider-to-the-moon/
 
 **Works:** the whole game from first launch to ending: seven regions, five craft, seven upgrade tracks, eight gadgets, three wing shapes, two rockets, 21 keepsakes, 16 badges, and the Long Flight after the ending.
 

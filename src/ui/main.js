@@ -18,7 +18,7 @@ const coarse = matchMedia('(pointer:coarse)').matches || new URLSearchParams(loc
 const fade = (on) => new Promise((r) => { $('#fade').classList.toggle('off', !on); setTimeout(r, on ? 200 : 0); });
 function newRun(from, long) { view.parts = []; view.pops = []; view.scarf = []; view.trail = save.trail; view.set = save.set; return createRun({ theme, stats: theme.compile(save), seed: hash(save.seed, save.runs + 1), from, lit: save.lit, keeps: save.keeps, longFlight: long, tail: long ? 0 : tailwind(save) }); }
 async function begin(long) {
-  if (state === 'busy') return; state = 'busy'; A.start(); A.play('click'); await fade(true); shop.close(); $('#title').hidden = true; const from = long ? 0 : save.from; run = newRun(from, long); await view.prepare(theme, from); craft = await buildCraft(save); img('craft/launch_' + save.stage); view.follow(run, 0, true); prev = null; acc = 0; endT = 0; state = 'fly'; input.clear(); input.on = true; $('#hud').hidden = false; $('#bBurn').hidden = !(coarse || input.kind === 'touch'); hintKey = ''; A.scene(from, true); if (run.tail && from === save.lit) toast('A tailwind today', 'The air ahead is easier than it was.', 2.6); await fade(false);
+  if (state === 'busy') return; state = 'busy'; A.start(); A.play('click'); await fade(true); shop.close(); $('#title').hidden = true; const from = long ? 0 : save.from; run = newRun(from, long); await view.prepare(theme, from); craft = await buildCraft(save); img('craft/launch_' + save.stage); view.follow(run, 0, true); prev = null; acc = 0; endT = 0; state = 'fly'; input.clear(); input.on = true; $('#hud').hidden = false; $('#bBurn').hidden = !(coarse || input.kind === 'touch'); hintKey = null; A.scene(from, true); if (run.tail && from === save.lit) toast('A tailwind today', 'The air ahead is easier than it was.', 2.6); await fade(false);
 }
 async function toShop(result) {
   if (state === 'busy') return; state = 'busy'; input.on = false; input.clear(); A.air(0, false, true); await fade(true); $('#hud').hidden = true; if (result) await need([`hangar/hangar_${save.stage}`]); shop.long = shop.long && result && run?.longFlight; shop.open(result); state = 'shop'; A.scene(save.from, false); await fade(false);
@@ -27,7 +27,7 @@ async function toShop(result) {
 function land() { const b = bank(theme, save, run); store(); toShop(b); }
 // ---- words over the scene ----
 function toast(t, small = '', secs = 2) { const e = $('#toast'); e.innerHTML = ''; e.append(t); if (small) { const s = document.createElement('small'); s.textContent = small; e.append(s); } e.classList.add('on'); toastT = secs; }
-function hint(k) { if (k === hintKey) return; hintKey = k; const e = $('#hint'); e.classList.toggle('on', !!k); if (k) e.textContent = HINTS[k][input.kind] || HINTS[k].all; }
+function hint(k) { const key = k && k + input.kind; if (key === hintKey) return; hintKey = key; const e = $('#hint'); e.classList.toggle('on', !!k); if (k) e.textContent = HINTS[k][input.kind] || HINTS[k].all; }
 const c0 = () => run.c.fuel;
 function hints() { if (bot) return hint(''); if (save.runs > 3) return hint(run.state === 'aim' && !run.pulling && run.t > 5 ? 'aim' : ''); if (run.state === 'aim') return hint('aim'); if (run.air < 2.6) return hint('steer'); if (!run.burned && c0() > 0.05 && run.air < 14) return hint('burn'); hint(''); }
 // ---- what happened in the last step ----

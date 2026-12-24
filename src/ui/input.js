@@ -3,7 +3,7 @@ import { PITCH_UP, PITCH_DOWN, TRIM } from '../engine/flight.js';
 import { clamp } from '../engine/rng.js';
 export class Input {
   constructor(canvas, burnBtn, stick) {
-    this.keys = new Set(); this.mouse = null; this.down = false; this.kind = matchMedia('(pointer:coarse)').matches ? 'touch' : 'key'; this.stick = stick; this.touch = null; this.burnT = false; this.on = false; this.steerT = 0; this.smooth = 0;
+    this.keys = new Set(); this.mouse = null; this.down = false; this.kind = matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse'; this.stick = stick; this.touch = null; this.burnT = false; this.on = false; this.steerT = 0; this.smooth = 0;
     const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
     addEventListener('keydown', (e) => { if (typing(e)) return; const known = ['ArrowUp', 'ArrowDown', 'Space', 'KeyW', 'KeyS', 'ShiftLeft', 'ArrowRight', 'KeyD'].includes(e.code); if (this.on && known) { e.preventDefault(); if (document.activeElement?.tagName === 'BUTTON') document.activeElement.blur(); this.kind = 'key'; if (!e.repeat) this.keys.add(e.code); } });
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.clear());

@@ -2,7 +2,11 @@
 
 A launch-and-upgrade game. Throw a homemade glider off a hill, steer it, come back with coins, build a better one, and relight seven beacons from an orchard to the moon.
 
-**Status:** finished first version, not published yet.
+**Play it now:** https://zach-shirley.github.io/glider-to-the-moon/
+
+![Flying over Lantern Lakes](docs/pictures/lakes.png)
+
+**Status:** finished first version, 23 December 2026. Tested with scripts and simulated players at desktop and phone sizes. Not yet tested on a real phone, in Safari or Firefox, or by a person playing it through.
 
 ## How to play
 - **Mouse:** point where the nose should go. Hold to pull back at launch and to fire the rocket.

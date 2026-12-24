@@ -27,5 +27,5 @@ Reaching a beacon lights it mid-flight and you keep flying into the next region.
 
 Seven upgrade tracks (launcher, wings, body polish, rocket, fuel, tail, cargo), three levels a stage. Everything that changes the craft is seen on it. Free swaps with real trade-offs: wing shape (even, broad, swept), rocket type (steady, burst), and gadgets (two slots).
 
-## Rules of thumb from Zach's feedback
+## Rules of thumb
 Looks first. Upgrades must show. Few words. Early picks change how you fly. No dead upgrades. Strong combinations late.
