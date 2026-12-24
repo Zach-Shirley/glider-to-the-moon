@@ -8,6 +8,7 @@ import { pilot } from '../engine/bots.js';
 import { View } from './view.js'; import { Input } from './input.js'; import { Workshop } from './workshop.js'; import { buildCraft } from './craft.js'; import { THINGS, img, loadAnchors, need, regionArt } from './assets.js'; import * as A from './audio.js';
 const $ = (s) => document.querySelector(s), KEY = theme.id + ':v1', money = (n) => Math.floor(n).toLocaleString('en-US');
 let save = load(), run, craft, state = 'load', acc = 0, last = 0, bot = null, endT = 0, hintKey = '', toastT = 0, prev = null, slow = 0, story = null;
+if (!save.runs && matchMedia('(prefers-reduced-motion: reduce)').matches) Object.assign(save.set, { calm: true, shake: 0 }); // follow the computer's own setting for new players
 function load() { let raw = null; try { raw = JSON.parse(localStorage.getItem(KEY)); } catch {} return repair(theme, raw); }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }
 const view = new View($('#c')), input = new Input($('#c'), $('#bBurn'), $('#stick'));

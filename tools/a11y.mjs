@@ -1,0 +1,11 @@
+// Names, focus, reduced motion, tab order and outside requests: node tools/a11y.mjs
+import { chromium } from 'playwright'; import { spawn } from 'node:child_process';
+const port = 8800 + Math.floor(Math.random() * 90), srv = spawn(process.execPath, ['tools/serve.js', port]); await new Promise((r) => setTimeout(r, 700));
+const b = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] });
+try { const p = await b.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' }), out = new Set(); p.on('request', (r) => { if (!r.url().startsWith(`http://localhost:${port}`) && !/^(data|blob):/.test(r.url())) out.add(r.url()); }); p.on('console', (m) => m.type() === 'error' && console.log('FAIL console', m.text()));
+  await p.goto(`http://localhost:${port}/`); await p.waitForFunction(() => window.__glider?.state === 'title');
+  await p.evaluate(() => { const s = __glider.save; s.seen.intro = 1; s.runs = 9; s.stage = 3; s.lit = s.from = 2; s.money = 5000; return __glider.toShop(); });
+  for (const t of ['up', 'fit', 'album']) { await p.click(`[data-tab=${t}]`); await p.waitForTimeout(300); const bad = await p.evaluate(() => [...document.querySelectorAll('button,input,textarea,a')].filter((e) => e.offsetParent && !(e.getAttribute('aria-label') || e.textContent.trim() || e.labels?.length)).map((e) => e.outerHTML.slice(0, 90))); console.log(bad.length ? 'FAIL unnamed' : 'ok   every control has a name', t, bad.join(' | ')); }
+  await p.click('[data-tab=up]'); const seen = []; for (let i = 0; i < 14; i++) { await p.keyboard.press('Tab'); seen.push(await p.evaluate(() => { const e = document.activeElement, c = getComputedStyle(e); return e.tagName === 'BODY' ? 'page' : (c.outlineStyle !== 'none' || c.boxShadow !== 'none' ? '' : 'NOFOCUS ') + (e.dataset.buy || e.dataset.a || e.dataset.tab || e.id); })); } console.log(seen.some((x) => x.startsWith('NOFOCUS')) ? 'FAIL' : 'ok  ', 'keyboard order:', seen.join(', '));
+  await p.click('[data-a=menu]'); await p.waitForTimeout(400); await p.screenshot({ path: 'test-shots/desk-menu.png' }); console.log(out.size ? 'FAIL outside: ' + [...out] : 'ok   nothing is fetched from outside');
+} finally { await b.close(); srv.kill(); }
