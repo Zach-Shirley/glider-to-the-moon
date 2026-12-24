@@ -16,31 +16,31 @@ export const REGIONS = [
   { id: 'peaks', name: 'Winter Peaks', len: 2500, mult: 4.3, resist: 4.2, ceil: 105, danger: 0.75, thermal: 14, thermalW: 34, gateGap: 32, gateR: 6,
     ground: { waves: [[9, 330, 0], [4, 120, 1.4], [1, 41, 0]], base: 9 }, mid: { coins: 3, gates: 3, ribbon: 3, thermal: 0.7 }, hazards: { ice: 4, pillar: 0.8 },
     keeps: [{ at: 0.22, y: 58 }, { at: 0.51, y: 8 }, { at: 0.84, y: 88 }] },
-  { id: 'islands', name: 'Cloud Islands', len: 2900, mult: 5.8, resist: 6.0, ceil: 90, rho: 0.72, danger: 0.85, thermal: 16, thermalW: 38, gateGap: 36, gateR: 6.4,
+  { id: 'islands', name: 'Cloud Islands', len: 2900, mult: 5.8, resist: 6.8, ceil: 90, rho: 0.72, danger: 0.85, thermal: 16, thermalW: 38, gateGap: 36, gateR: 6.4,
     ground: { waves: [[2.5, 190, 0], [1.2, 70, 2]], base: 2, soft: true }, mid: { coins: 3, gates: 4, thermal: 2, ribbon: 1 }, hazards: { rock: 4, storm: 0.7 },
     keeps: [{ at: 0.25, y: 74 }, { at: 0.5, y: 5 }, { at: 0.77, y: 50 }] },
-  { id: 'moon', name: 'The Moon', len: 3300, mult: 7.5, resist: 8.2, ceil: 110, rho: 0.6, g: 4.6, danger: 1, thermal: 10, thermalW: 38, gateGap: 40, gateR: 6.8,
+  { id: 'moon', name: 'The Moon', len: 3300, mult: 7.5, resist: 9.8, ceil: 110, rho: 0.6, g: 4.6, danger: 1, thermal: 10, thermalW: 38, gateGap: 40, gateR: 6.8,
     ground: { waves: [[6, 300, 1], [2.2, 88, 0], [0.8, 37, 2]], base: 6 }, mid: { coins: 3, gates: 4, ribbon: 3 }, hazards: { meteor: 4, rock: 2 },
     keeps: [{ at: 0.2, y: 66 }, { at: 0.48, y: 8 }, { at: 0.8, y: 92 }] },
 ];
 
 // Seven tracks, three levels a craft stage. `cost` is the first price; each level multiplies it.
 export const TRACKS = [
-  { id: 'launch', name: 'Launcher', cost: 22, line: 'Throws you off faster' },
-  { id: 'wings', name: 'Wings', cost: 24, line: 'Glide longer, climb easier' },
-  { id: 'body', name: 'Body polish', cost: 26, line: 'Cuts through the air' },
-  { id: 'rocket', name: 'Rocket', cost: 28, line: 'Pushes harder' },
-  { id: 'fuel', name: 'Fuel tank', cost: 25, line: 'Burns for longer' },
-  { id: 'tail', name: 'Tail', cost: 20, line: 'Turns quicker, shrugs off knocks' },
-  { id: 'cargo', name: 'Coin basket', cost: 30, line: 'Coins from further away, worth more' },
+  { id: 'launch', name: 'Launcher', cost: 15, line: 'Throws you off faster' },
+  { id: 'wings', name: 'Wings', cost: 16, line: 'Glide longer, climb easier' },
+  { id: 'body', name: 'Body polish', cost: 18, line: 'Cuts through the air' },
+  { id: 'rocket', name: 'Rocket', cost: 19, line: 'Pushes harder' },
+  { id: 'fuel', name: 'Fuel tank', cost: 17, line: 'Burns for longer' },
+  { id: 'tail', name: 'Tail', cost: 14, line: 'Turns quicker, shrugs off knocks' },
+  { id: 'cargo', name: 'Coin basket', cost: 21, line: 'Coins from further away, worth more' },
 ];
-export const GROWTH = 1.52, PER_STAGE = 3;
+export const GROWTH = 1.61, PER_STAGE = 3;
 export const CRAFT = [
   { id: 1, name: 'Crate Glider', cost: 0, line: 'Two apple crates, one bedsheet, a firework.' },
-  { id: 2, name: 'Canvas Racer', cost: 300, line: 'Ash-wood ribs and red canvas. Opens a gadget slot and broad wings.' },
-  { id: 3, name: 'Copper Rocketplane', cost: 1500, line: 'A boiler with ideas. Opens swept wings and the burst rocket.' },
-  { id: 4, name: 'Silver Stormplane', cost: 6500, line: 'Built to be hit by weather. Opens a second gadget slot.' },
-  { id: 5, name: 'Moonship', cost: 22000, line: 'Star-glass wings. She was drawn for exactly this.' },
+  { id: 2, name: 'Canvas Racer', cost: 260, line: 'Ash-wood ribs and red canvas. Opens a gadget slot and broad wings.' },
+  { id: 3, name: 'Copper Rocketplane', cost: 1600, line: 'A boiler with ideas. Opens swept wings and the burst rocket.' },
+  { id: 4, name: 'Silver Stormplane', cost: 7000, line: 'Built to be hit by weather. Opens a second gadget slot.' },
+  { id: 5, name: 'Moonship', cost: 25000, line: 'Star-glass wings. She was drawn for exactly this.' },
 ];
 export const WINGS = [
   { id: 'even', name: 'Even wings', stage: 1, line: 'Good at everything' },

@@ -60,9 +60,9 @@ function fill(run, k) {
   }
 }
 
-export function createRun({ theme, stats, seed = 1, from = 0, lit = 0, keeps = [], longFlight = false }) {
+export function createRun({ theme, stats, seed = 1, from = 0, lit = 0, keeps = [], longFlight = false, tail = 0 }) {
   const R = route(theme), startX = from ? R[from].x0 + 4 : 4, y = groundAt(theme, startX) + (theme.padHeight || 5);
-  const run = { theme, S: stats, seed, from, lit, longFlight, startX, startY: y, t: 0, air: 0, state: 'aim', obj: [], oid: 0, gid: 0, next: Math.floor(startX / CHUNK), ev: [],
+  const run = { theme, S: stats, seed, from, lit, longFlight, startX, startY: y, tail, t: 0, air: 0, state: 'aim', obj: [], oid: 0, gid: 0, next: Math.floor(startX / CHUNK), ev: [],
     c: { x: startX, y, vx: 0, vy: 0, th: 0.5, fuel: stats.tank, speed: 0, dizzy: 0, puff: 0, g: 0 },
     aim: 0.55, pull: 0, pulling: false,
     money: 0, by: { distance: 0, coins: 0, tricks: 0, landing: 0 }, maxX: startX, region: from,
@@ -97,7 +97,7 @@ export function step(run, input, dt) {
   if (run.state === 'done') return;
   const reg = regionAt(theme, c.x);
   // The air around the craft.
-  const env = { resist: reg.resist || 1, wx: 0, wy: 0, rho: (reg.rho || 1) * (1 - 0.75 * smooth(reg.ceil, reg.ceil * 1.7, c.y)), g: reg.g || 9.8, ax: 0, ay: 0 };
+  const env = { resist: (reg.resist || 1) * (reg.i === run.lit ? 1 - run.tail : 1), wx: 0, wy: 0, rho: (reg.rho || 1) * (1 - 0.75 * smooth(reg.ceil, reg.ceil * 1.7, c.y)), g: reg.g || 9.8, ax: 0, ay: 0 };
   if (c.y > reg.ceil * 1.1) env.ay -= (c.y - reg.ceil * 1.1) * 0.25;
   let inThermal = false, inRibbon = false;
   for (const o of run.obj) {

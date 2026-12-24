@@ -1,9 +1,9 @@
 // Plays whole campaigns with three kinds of player: node tools/sim.js [seeds] [verbose]
-import { theme } from '../src/theme/data.js'; import { createRun, step } from '../src/engine/run.js'; import { newSave, bank, offers } from '../src/engine/economy.js'; import { pilot, shop, STYLES } from '../src/engine/bots.js'; import { rng } from '../src/engine/rng.js';
+import { theme } from '../src/theme/data.js'; import { createRun, step } from '../src/engine/run.js'; import { newSave, bank, offers, tailwind } from '../src/engine/economy.js'; import { pilot, shop, STYLES } from '../src/engine/bots.js'; import { rng } from '../src/engine/rng.js';
 export function campaign(style, seed, maxRuns = 600, log) {
   const s = newSave(theme); s.seed = seed; const q = rng(seed * 31 + 7); let dry = 0, worst = 0, dryRuns = 0, secs = 0; const litAt = [], stageAt = [1], perRegion = {}, airs = [], gaps = {}, buys = []; let prevStage = 1;
   while (!s.won && s.runs < maxRuns) {
-    const from = s.from, r = createRun({ theme, stats: theme.compile(s), seed: seed * 1000 + s.runs, from, lit: s.lit, keeps: s.keeps }), fly = pilot(r, style, seed * 777 + s.runs); let n = 0;
+    const from = s.from, r = createRun({ theme, stats: theme.compile(s), seed: seed * 1000 + s.runs, from, lit: s.lit, keeps: s.keeps, tail: tailwind(s) }), fly = pilot(r, style, seed * 777 + s.runs); let n = 0;
     while (r.state !== 'done' && n++ < 60 * 400) step(r, fly(1 / 60), 1 / 60);
     const b = bank(theme, s, r); airs.push(r.air); secs += r.t + STYLES[style].idle; for (const i of b.lit) litAt[i] = s.runs; perRegion[from] = (perRegion[from] || 0) + 1;
     const could = offers(theme, s).some((o) => o.cost <= s.money), got = shop(theme, s, style, q); buys.push(got); if (s.stage !== prevStage) { stageAt.push(s.runs); prevStage = s.stage; } if (could || !offers(theme, s).length) { dry = 0; } else { dry++; dryRuns++; gaps[dry] = (gaps[dry] || 0) + 1; worst = Math.max(worst, dry); }

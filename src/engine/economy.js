@@ -4,15 +4,19 @@ import { finish } from './run.js';
 
 const nice = (n) => { const m = n < 100 ? 1 : n < 1000 ? 5 : n < 10000 ? 50 : 500; return Math.round(n / m) * m; };
 export function newSave(theme) {
-  const s = { v: 1, money: 0, stage: 1, lv: {}, wing: theme.wings[0].id, rocket: theme.rockets[0].id, trail: theme.trails[0].id, gad: {}, slots: [], lit: 0, from: 0, keeps: [], badges: [], jobs: [], jobN: 0, chip: 0, runs: 0, air: 0, total: 0, best: 0, bestLong: 0, won: false, seen: {}, seed: (Math.random() * 1e9) | 0, set: { vol: 0.7, music: 0.6, mute: false, shake: 1, calm: false, mouse: true } };
+  const s = { v: 1, money: 0, stage: 1, lv: {}, wing: theme.wings[0].id, rocket: theme.rockets[0].id, trail: theme.trails[0].id, gad: {}, slots: [], lit: 0, from: 0, keeps: [], badges: [], jobs: [], jobN: 0, chip: 0, thrift: 0, tries: 0, runs: 0, air: 0, total: 0, best: 0, bestLong: 0, won: false, seen: {}, seed: (Math.random() * 1e9) | 0, set: { vol: 0.7, music: 0.6, mute: false, shake: 1, calm: false, mouse: true } };
   for (const t of theme.tracks) s.lv[t.id] = 0;
   topUpJobs(theme, s); return s;
 }
+// Two quiet helpers, both shown to the player. Thrift: when a flight leaves you unable to buy anything, prices drop 15% until you do.
+// Tailwind: after ten flights without reaching the next beacon, the air there gets a little easier each time.
+const off = (s) => Math.pow(0.85, s.thrift || 0);
+export const tailwind = (s) => Math.min(0.4, 0.03 * Math.max(0, (s.tries || 0) - 10));
 export const cap = (theme, s) => s.stage * theme.perStage;
-export const trackCost = (theme, s, id) => nice(theme.tracks.find((t) => t.id === id).cost * Math.pow(theme.growth, s.lv[id]));
-export const gadgetCost = (theme, s, id) => nice(theme.gadgets.find((g) => g.id === id).cost * Math.pow(theme.gadgetGrowth, s.gad[id] || 0));
+export const trackCost = (theme, s, id) => nice(theme.tracks.find((t) => t.id === id).cost * Math.pow(theme.growth, s.lv[id]) * off(s));
+export const gadgetCost = (theme, s, id) => nice(theme.gadgets.find((g) => g.id === id).cost * Math.pow(theme.gadgetGrowth, s.gad[id] || 0) * off(s));
 /** Once most of the craft is as good as it gets, neighbours chip in: the next craft costs 12% less after every flight. */
-export const craftCost = (theme, s) => nice(theme.craft[s.stage].cost * Math.pow(0.88, s.chip || 0));
+export const craftCost = (theme, s) => nice(theme.craft[s.stage].cost * Math.pow(0.88, s.chip || 0) * off(s));
 export const chipping = (theme, s) => !!theme.craft[s.stage] && theme.tracks.filter((t) => s.lv[t.id] >= cap(theme, s)).length >= 5;
 /** Everything in the shop with its price and whether it can be bought now. */
 export function offers(theme, s) {
@@ -24,7 +28,7 @@ export function offers(theme, s) {
 }
 export function buy(theme, s, kind, id) {
   const o = offers(theme, s).find((x) => x.kind === kind && x.id === id); if (!o || s.money < o.cost) return false;
-  s.money -= o.cost;
+  s.money -= o.cost; s.thrift = 0;
   if (kind === 'track') s.lv[id]++;
   else if (kind === 'craft') { s.stage = id; s.chip = 0; }
   else { s.gad[id] = (s.gad[id] || 0) + 1; if (!s.slots.includes(id) && s.slots.length < theme.slotsAt(s.stage)) s.slots.push(id); }
@@ -44,6 +48,7 @@ export function topUpJobs(theme, s) {
 /** Bank a finished flight. Returns what to show on the summary. */
 export function bank(theme, s, run) {
   finish(run, true); const out = { by: { ...run.by }, money: Math.round(run.money), dist: run.dist, jobs: [], badges: [], lit: [], best: run.dist > (run.longFlight ? s.bestLong : s.best) };
+  if (run.lit > s.lit) s.tries = 0; else if (run.region >= s.lit - 1 && !run.longFlight && run.from === s.lit) s.tries++;
   s.runs++; s.air += run.air; s.total += run.dist;
   if (run.longFlight) s.bestLong = Math.max(s.bestLong, run.dist); else s.best = Math.max(s.best, run.dist);
   for (let i = s.lit; i < run.lit; i++) out.lit.push(i);
@@ -55,6 +60,7 @@ export function bank(theme, s, run) {
   s.jobs = s.jobs.filter((j) => { const d = theme.jobs.find((x) => x.id === j.id); if (d.get(run) >= j.n) { extra += j.pay; out.jobs.push({ ...j, text: d.text(j.n) }); s.lastJob = j.id; return false; } return true; });
   topUpJobs(theme, s);
   out.jobMoney = extra; out.total = out.money + extra; s.money += out.total;
+  const left = offers(theme, s); if (left.length && !left.some((o) => o.cost <= s.money)) { s.thrift++; out.thrift = true; }
   for (const b of theme.badges) if (!s.badges.includes(b.id) && b.test(run, s)) { s.badges.push(b.id); out.badges.push(b); }
   if (s.lit >= theme.regions.length && !s.won) { s.won = true; out.won = true; }
   return out;
@@ -63,7 +69,7 @@ export function bank(theme, s, run) {
 export function repair(theme, raw) {
   const s = newSave(theme); if (!raw || typeof raw !== 'object') return s;
   const num = (v, d, lo = 0, hi = 1e12) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
-  for (const k of ['money', 'runs', 'air', 'total', 'best', 'bestLong', 'jobN', 'chip']) s[k] = num(raw[k], s[k]);
+  for (const k of ['money', 'runs', 'air', 'total', 'best', 'bestLong', 'jobN', 'chip', 'thrift', 'tries']) s[k] = num(raw[k], s[k]);
   s.stage = Math.round(num(raw.stage, 1, 1, theme.craft.length)); s.lit = Math.round(num(raw.lit, 0, 0, theme.regions.length)); s.from = Math.round(num(raw.from, 0, 0, Math.min(s.lit, theme.regions.length - 1))); s.seed = num(raw.seed, s.seed) | 0; s.won = !!raw.won;
   for (const t of theme.tracks) s.lv[t.id] = Math.round(num(raw.lv?.[t.id], 0, 0, s.stage * theme.perStage));
   for (const g of theme.gadgets) { const n = Math.round(num(raw.gad?.[g.id], 0, 0, 3)); if (n) s.gad[g.id] = n; }

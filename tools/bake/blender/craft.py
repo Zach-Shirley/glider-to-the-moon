@@ -1,7 +1,7 @@
 # Craft parts. blender -b -t 2 -P craft.py -- <stages e.g. 12> [filter]
 import sys,os,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['12']; ST=[int(c) for c in A[0]]; FL=A[1] if len(A)>1 else ''
+A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['12']; ST=[int(c) for c in A[0] if c.isdigit()] if A else []; FL=A[1] if len(A)>1 else ''
 PAL={ # wing cloth/skin, second colour, frame, trim, accent
  1:dict(skin=('f3e6c8','d9c49c'),two=('c8473a','9c2f2a'),frame=('a9713f','7c4d28'),trim=('5f8fb0','43708f'),gold=('d9a23c','a87424')),
  2:dict(skin=('d2402f','a22a22'),two=('f4e3bd','d8bf8c'),frame=('c08a4e','8f5f30'),trim=('f4e3bd','d8bf8c'),gold=('e0ab45','ad7a28')),
@@ -81,7 +81,7 @@ def wing(n,shape,lv,near):
             for u in(.35,.55,.75,.93): a=P(u,.95); obj([a+Vector((.1,-.14,0)),a+Vector((.1,.14,0)),a+Vector((-.75,side*.1,.04))],[(0,1,2)],glow('bfe0ff',.9),solid=.03)
     # third level on the wooden craft: a second wing above, with struts and wires
     if (n in(1,2) and lv==3):
-        up=.95; Q=surface(n,side,x0+.12,0,z0+up,(sp+y0)*.8,cr*.72,ct*.72,sw*.8,s['rd'],dih,([two if n==1 else sk,two,sk],lambda u,v:1 if n==2 and u>.8 else 0),ribs,scal*.8)
+        up=1.15; Q=surface(n,side,x0+1.05,0,z0+up,(sp+y0)*.74,cr*.66,ct*.66,sw*.45,s['rd'],dih,([two if n==1 else sk,two,sk],lambda u,v:1 if n==2 and u>.8 else 0),ribs,scal*.8)
         for i in range(ribs): tube([Q(i/ribs,v,1,.02) for v in np.linspace(.02,.96,8)],.03,fr)
         tube([Q(u,.02) for u in np.linspace(0,.98,16)],.045,fr)
         for u in(.42,.82):
@@ -127,6 +127,7 @@ def tail(n,lv):
         if n<4: tube(v,.03,fr,True)
         if lv>2 and n in(1,2,3,4): fin([(X-.35*k,z-.12),(X-.45*k,z+.5),(X-c-.2,z+.5),(X-c-.1,z-.12)],sd*w,two)
     if lv>2 and n in(1,2): # streamers of flags
+        tube([(x-.38*k,0,z+1.02*k),(x-.5*k-.9,0,z+1.0*k-.46)],.018,mat('d8bf8c'))
         for i in range(4): q=Vector((x-.5*k-.02-.22*i,0,z+1.0*k-.12*i)); obj([q,q+Vector((-.16,0,-.02)),q+Vector((-.08,0,-.22))],[(0,1,2)],[two,sk][i%2] if n==1 else [two,go][i%2],solid=.02)
 NOZ={}
 def engine(n,kind,lv):
@@ -225,7 +226,7 @@ def body(n,lv):
         for x in(1.0,):
             for y in(-.62,.62): wheel(x,y,-1.0,.33,dk,go); beam((x,y*.95,-1),(x-.35,y*.6,-.45),.07,fr); beam((x,y*.95,-1),(x+.35,y*.6,-.45),.07,fr)
         beam((1.0,-.6,-1),(1.0,.6,-1),.06,fr); beam((-2.5,0,-.05),(-2.75,0,-.35),.07,fr)
-        p=onhull(at,-1.45,2); lathe([(.02,-.03),(.33,-.02),(.33,.03),(.02,.03)],two,p,'y',24); star(p+Vector((0,-.05,0)),.2,go if lv==2 else sk,.03)
+        p=onhull(at,-1.45,2)+Vector((0,-.05,0)); lathe([(.02,-.03),(.33,-.02),(.33,.03),(.02,.03)],two,p,'y',24,r=(0,0,-.17)); star(p+Vector((0,-.06,0)),.2,go if lv==2 else sk,.03)
         if lv==2:
             for an in(-26,-18): tube([onhull(at,x,an,1.02) for x in np.linspace(-2.6,2.6,24)],.028,two)
             for sd in(-1,): 
@@ -282,7 +283,7 @@ def body(n,lv):
         f=[(i*(N+1)+j,i*(N+1)+j+1,(i+1)*(N+1)+j+1,(i+1)*(N+1)+j) for i in range(K) for j in range(N)]; obj(v,f,mat('d8d4ff','b0b4ee',.1,glow=.18,alpha=.34),angle=180); tube([v[K*(N+1)+j] for j in range(N+1)],.045,go)
         if lv==2:
             for x in(-2.0,-1.2): q=Vector((x,-.0,.75)); tube([q-Vector((0,0,.25)),q+Vector((0,0,.3))],.03,go); ball(q+Vector((0,0,.38)),.12,glow('ffe9a0',3))
-        juniper(.22,.5,.95); NOSE[n]=px((3.6,0,.7))
+        juniper(.22,.5,.95); NOSE[n]=px((3.3,0,.4))
     SCARF[f's{n}_body_{lv}']=[round(a) for a in SC[0]]
 SCARF={}
 def allparts(n):
@@ -294,12 +295,14 @@ def allparts(n):
         for k in('steady','burst'): P.append((f's{n}_engine_{k}_{l}',lambda k=k,l=l:engine(n,k,l)))
     for l in(1,2): P.append((f's{n}_body_{l}',lambda l=l:body(n,l)))
     return P
+def save():
+    jf=os.path.join(ROOT,'art','craft.json'); J=json.load(open(jf)) if os.path.exists(jf) else {'note':'Pixels from image centre, x right, y down, at 100 px per metre. nozzle: list of flame points per engine. scarf: neck point per body.','ppm':100,'size':[1024,640],'nozzle':{},'scarf':{},'nose':{}}
+    J['nozzle'].update(NOZ); J['scarf'].update(SCARF); J['nose'].update({f's{k}':[round(a) for a in v] for k,v in NOSE.items()}); json.dump(J,open(jf,'w'),indent=1)
 if __name__=='__main__':
     setup(level=True); import time; T0=time.time()
     for n in ST:
         for name,fn in allparts(n):
-            if FL and FL not in name: continue
+            if FL and not any(f in name for f in FL.split(",")): continue
             t=time.time(); clear(); fn(); t2=time.time(); render(name); print('T',name,round(t2-t,2),round(time.time()-t2,2))
             if os.environ.get('SKIP'): pass
-    jf=os.path.join(ROOT,'art','craft.json'); J=json.load(open(jf)) if os.path.exists(jf) else {'note':'Pixels from image centre, x right, y down, at 100 px per metre. nozzle: list of flame points per engine. scarf: neck point per body.','ppm':100,'size':[1024,640],'nozzle':{},'scarf':{},'nose':{}}
-    J['nozzle'].update(NOZ); J['scarf'].update(SCARF); J['nose'].update({f's{k}':[round(a) for a in v] for k,v in NOSE.items()}); json.dump(J,open(jf,'w'),indent=1)
+    save()

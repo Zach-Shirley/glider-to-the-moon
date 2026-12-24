@@ -1,0 +1,122 @@
+{
+ "note": "Pixels from image centre, x right, y down, at 100 px per metre. nozzle: list of flame points per engine. scarf: neck point per body.",
+ "ppm": 100,
+ "size": [
+  1024,
+  640
+ ],
+ "nozzle": {
+  "s1_engine_steady_1": [
+   [
+    -324,
+    27
+   ]
+  ],
+  "s1_engine_burst_1": [
+   [
+    -285,
+    27
+   ]
+  ],
+  "s1_engine_steady_2": [
+   [
+    -326,
+    2
+   ],
+   [
+    -329,
+    40
+   ]
+  ],
+  "s1_engine_burst_2": [
+   [
+    -285,
+    27
+   ]
+  ],
+  "s1_engine_steady_3": [
+   [
+    -326,
+    -2
+   ],
+   [
+    -331,
+    37
+   ],
+   [
+    -320,
+    56
+   ]
+  ],
+  "s1_engine_burst_3": [
+   [
+    -285,
+    27
+   ]
+  ],
+  "s2_engine_steady_1": [
+   [
+    -356,
+    27
+   ]
+  ],
+  "s2_engine_burst_1": [
+   [
+    -309,
+    27
+   ]
+  ],
+  "s2_engine_steady_2": [
+   [
+    -364,
+    27
+   ]
+  ],
+  "s2_engine_burst_2": [
+   [
+    -309,
+    27
+   ]
+  ],
+  "s2_engine_steady_3": [
+   [
+    -372,
+    27
+   ]
+  ],
+  "s2_engine_burst_3": [
+   [
+    -309,
+    27
+   ]
+  ]
+ },
+ "scarf": {
+  "s1_body_1": [
+   -22,
+   -80
+  ],
+  "s1_body_2": [
+   -22,
+   -80
+  ],
+  "s2_body_1": [
+   -27,
+   -88
+  ],
+  "s2_body_2": [
+   -27,
+   -88
+  ]
+ },
+ "nose": {
+  "s1": [
+   297,
+   0
+  ],
+  "s2": [
+   332,
+   8
+  ]
+ }
+}

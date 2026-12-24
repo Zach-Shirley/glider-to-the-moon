@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glider to the Moon</title>
+<meta name="description" content="Launch a homemade glider, earn coins, rebuild it, and relight seven beacons from an orchard to the moon.">
+<meta name="theme-color" content="#2b1424">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="preload" href="fonts/averia-serif-libre-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="c" aria-label="The flight"></canvas>
+<div id="hud" hidden>
+  <div id="purse"><i class="coin"></i><b id="hMoney">0</b></div>
+  <div id="way"><span id="hPlace"></span><div class="track"><i id="hFill"></i><i id="hYou"></i></div><span id="hLeft"></span></div>
+  <div id="btns"><button id="bEnd" aria-label="Land now and go to the workshop">End flight</button><button id="bMute" aria-label="Mute"></button><button id="bPause" aria-label="Pause">II</button></div>
+  <div id="gauge"><div class="fuel" role="meter" aria-label="Fuel"><i id="hFuel"></i><span id="hFuelN">Fuel</span></div><span id="hSpeed"></span><span id="hAlt"></span></div>
+  <button id="bBurn" hidden aria-label="Fire the rocket"><span>Rocket</span></button>
+  <div id="stick" hidden><i></i></div>
+  <div id="hint" role="status"></div><div id="toast" role="status"></div>
+</div>
+<div id="title" hidden></div>
+<main id="shop" hidden></main>
+<div id="modal" hidden></div>
+<div id="fade"></div>
+<script type="module" src="src/ui/main.js"></script>
+<noscript>Glider to the Moon needs JavaScript.</noscript>
+</body></html>
