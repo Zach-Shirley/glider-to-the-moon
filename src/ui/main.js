@@ -89,7 +89,7 @@ addEventListener('keydown', (e) => { if (e.repeat) return; if (e.code === 'Escap
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); A.hush(true); } else A.hush(false); }); addEventListener('resize', () => view.resize()); $('#c').addEventListener('contextlost', (e) => { e.preventDefault(); pause(); }); $('#c').addEventListener('contextrestored', () => view.resize());
 // ---- the ending: back along the lights with the Marigold ----
 async function ending() {
-  state = 'busy'; await fade(true); shop.close(); const R = route(theme), all = R.map((r) => r.id); await need([...regionArt('moon'), ...regionArt('islands')]); all.forEach((id) => regionArt(id).forEach(img)); await need(['props/ferry']); view.litAt = {};
+  state = 'busy'; await fade(true); shop.close(); $('#hud').hidden = true; const R = route(theme), all = R.map((r) => r.id); await need([...regionArt('moon'), ...regionArt('islands')]); all.forEach((id) => regionArt(id).forEach(img)); await need(['props/ferry']); view.litAt = {};
   run = newRun(6); run.obj = []; run.state = 'fly'; run.lit = 7; run.c.x = R[6].x1 - 20; run.c.y = 60; story = { t: 0, line: -1 }; const e = document.createElement('div'); e.id = 'story'; e.setAttribute('role', 'status'); document.body.append(e); const b = document.createElement('button'); b.className = 'quiet'; b.textContent = 'Skip'; b.style.cssText = 'position:fixed;right:16px;top:16px'; b.onclick = () => { story.t = 99; }; document.body.append(b); story.e = e; story.b = b; A.scene(6, false); A.play('beacon'); state = 'end'; await fade(false);
 }
 function endFrame(dt) {

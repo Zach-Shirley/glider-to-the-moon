@@ -5,6 +5,8 @@ import { img } from './assets.js';
 import { KEEPS } from '../theme/story.js';
 import { play } from './audio.js';
 const $ = (s, r = document) => r.querySelector(s), money = (n) => Math.floor(n).toLocaleString('en-US'), esc = (s) => String(s).replace(/[<&"]/g, (c) => ({ '<': '&lt;', '&': '&amp;', '"': '&quot;' }[c]));
+// How far down the picture the craft reaches (0 to 1), so it can stand on something.
+function lowest(c) { const w = 160, h = 200, o = document.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; for (let y = h - 1; y > 0; y--) { let n = 0; for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 120) n++; if (n > 2) return (y + 1) / h; } return 0.8; }
 export class Workshop {
   constructor(el, api) { this.el = el; this.api = api; this.tab = 'up'; el.addEventListener('click', (e) => this.click(e)); }
   get s() { return this.api.save(); } get th() { return this.api.theme; }
@@ -15,9 +17,13 @@ export class Workshop {
     this.backdrop(); this.results(); this.site(); this.draw(); this.pic(); if (matchMedia('(pointer:fine)').matches) $('[data-a=fly]').focus({ preventScroll: true }); this.running = true; this.last = performance.now(); requestAnimationFrame((t) => this.frame(t));
   }
   close() { this.running = false; this.el.hidden = true; this.el.innerHTML = ''; }
-  backdrop() { const n = `hangar/hangar_${this.s.stage}`, i = img(n); i.done.then((ok) => { this.el.style.backgroundImage = ok ? `linear-gradient(#2b142433,#2b142400 30%),url(art/${n}.webp)` : `url(art/${this.th.regions[Math.min(6, this.s.from)].id}/sky.webp)`; }); }
+  // Put the room's table (at 50%, 71% of the picture) right under the craft, big enough to fill the space beside the panel.
+  stand(x, y) { const st = this.el.style, key = `${Math.round(x)},${Math.round(y)},${innerWidth},${innerHeight},${this.room}`; if (key === this.stood) return; this.stood = key;
+    if (!this.room) { st.backgroundSize = st.backgroundPosition = ''; return; }
+    const side = $('#side').getBoundingClientRect(), W = side.left > 5 ? side.left : innerWidth, H = side.left > 5 ? innerHeight : side.top, k = Math.max(x / 960, (W - x) / 960, y / 767, (H - y) / 313) * 1.01; st.backgroundSize = `100% 100%,${1920 * k}px ${1080 * k}px`; st.backgroundPosition = `0 0,${x - 960 * k}px ${y - 767 * k}px`; }
+  backdrop() { const n = `hangar/hangar_${this.s.stage}`, i = img(n); i.done.then((ok) => { this.room = ok ? this.s.stage : 0; this.el.style.backgroundImage = ok ? `linear-gradient(#2b142433,#2b142400 30%),url(art/${n}.webp)` : `url(art/${this.th.regions[Math.min(6, this.s.from)].id}/sky.webp)`; }); }
   results() {
-    const r = this.res, s = this.s, d = this.th.jobs, job = (j, ok) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✓ ' : ''}${esc(j.text || d.find((x) => x.id === j.id).text(j.n))}</span><b>+${money(j.pay)}</b></li>`, narrow = innerWidth <= innerHeight || innerWidth < 600, by = r && { coins: Math.round(r.by.coins), tricks: Math.round(r.by.tricks), landing: Math.round(r.by.landing) }; if (by) by.distance = Math.max(0, r.total - r.jobMoney - by.coins - by.tricks - by.landing); // rows always add up to the total
+    const r = this.res, s = this.s, d = this.th.jobs, job = (j, ok) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✓ ' : ''}${esc(j.text || d.find((x) => x.id === j.id).text(j.n))}</span><b>+${money(j.pay)}</b></li>`, narrow = innerWidth <= innerHeight || innerWidth < 600 || innerHeight <= 700, by = r && { coins: Math.round(r.by.coins), tricks: Math.round(r.by.tricks), landing: Math.round(r.by.landing) }; if (by) by.distance = Math.max(0, r.total - r.jobMoney - by.coins - by.tricks - by.landing); // rows always add up to the total
     $('#res').innerHTML = (r ? `<div class="card"><div class="line"><h2>${money(r.dist)} m</h2><span class="sum">+${money(r.total)}</span></div><p class="parts">${[['Distance', by.distance], ['coins', by.coins], ['tricks', by.tricks], ['landing', by.landing], ['jobs', r.jobMoney]].filter((x) => x[1]).map((x) => x[0] + ' ' + money(x[1])).join(', ')}</p><div class="wide"><h2 class="w">${money(r.dist)} m${r.best ? ', your best yet' : ''}</h2><dl><dt>Distance</dt><dd>${money(by.distance)}</dd><dt>Coins</dt><dd>${money(by.coins)}</dd><dt>Gates, skims, close calls</dt><dd>${money(by.tricks)}</dd>${by.landing ? `<dt>Soft landing</dt><dd>${money(by.landing)}</dd>` : ''}${r.jobMoney ? `<dt>Small jobs</dt><dd>${money(r.jobMoney)}</dd>` : ''}<dt class="sum">Earned</dt><dd class="sum">${money(r.total)}</dd></dl></div></div>` : '') + `<div class="card" id="jobs"><h2>Small jobs</h2><ul>${(r?.jobs || []).map((j) => job(j, 1)).join('')}${s.jobs.map((j) => job(j)).join('')}</ul></div>`;
     $(narrow ? '.wide' : '.parts')?.remove(); if (!narrow) $('#res .line')?.remove(); this.narrow = narrow;
   }
@@ -54,7 +60,7 @@ export class Workshop {
     else if (k === 'launch') thumb(c, `craft/launch_${n}`); else if (k === 'wings') thumb(c, find('wing')); else if (k === 'body') thumb(c, find('body')); else if (k === 'rocket') thumb(c, find('engine')); else if (k === 'tail') thumb(c, find('tail')); else if (k === 'fuel') thumb(c, `things/tank${Math.min(3, Math.ceil(n / 2))}`); else if (k === 'cargo') thumb(c, `things/basket${Math.min(3, Math.ceil(n / 2))}`);
     else if (k.startsWith('g:')) thumb(c, 'craft/g_' + k.slice(2)); else if (k.startsWith('wing:')) thumb(c, partsOf({ ...s, wing: k.slice(5) }).list.filter((x) => x.f.includes('wing')).map((x) => x.f)); else if (k.startsWith('rocket:')) thumb(c, partsOf({ ...s, rocket: k.slice(7) }).list.filter((x) => x.f.includes('engine')).map((x) => x.f));
   }
-  async pic(pop) { this.craft = await buildCraft(this.s); this.api.craft(this.craft); if (pop) this.popT = performance.now(); }
+  async pic(pop) { this.craft = await buildCraft(this.s); this.api.craft(this.craft); this.foot = lowest(this.craft.pic); if (pop) this.popT = performance.now(); }
   showCash() { const e = $('#cash span', this.el); if (e) e.textContent = money(this.shown); }
   click(e) {
     const b = e.target.closest('button'); if (!b) return; if (e.detail > 0 && b.dataset.a !== 'fly' && b.dataset.a !== 'menu') setTimeout(() => $('#go [data-a=fly]', this.el)?.focus({ preventScroll: true })); // after a mouse click, space means Fly
@@ -70,7 +76,7 @@ export class Workshop {
   frame(t) {
     if (!this.running) return; const dt = Math.min(0.05, (t - this.last) / 1000); this.last = t; if (Math.abs(this.shown - this.s.money) > 0.5) { this.shown += (this.s.money - this.shown) * Math.min(1, dt * 5) + Math.sign(this.s.money - this.shown) * 0.4; if (Math.abs(this.shown - this.s.money) < 1) this.shown = this.s.money; this.showCash(); }
     const c = $('#bench'), w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-    if (this.craft) { const k = Math.min(w / 560, h / 330), age = (t - (this.popT || -1e4)) / 1000, p = 1 + 0.09 * Math.exp(-age * 7) * Math.cos(age * 22), W = 640 * k * p, H = 400 * k * p, y = h * 0.5 + Math.sin(t / 900) * 3; g.fillStyle = '#1d0d1955'; g.beginPath(); g.ellipse(w / 2, h * 0.5 + 118 * k, 190 * k, 17 * k, 0, 0, 7); g.fill(); g.imageSmoothingQuality = 'high'; g.save(); g.translate(w / 2, y); g.rotate(-0.045); g.drawImage(this.craft.pic, -W / 2, -H / 2, W, H); g.restore();
+    if (this.craft) { const k = Math.min(w / 560, h / 330), age = (t - (this.popT || -1e4)) / 1000, p = 1 + 0.09 * Math.exp(-age * 7) * Math.cos(age * 22), W = 640 * k * p, H = 400 * k * p, floor = h * 0.5 + 130 * k, y = floor - (this.foot - 0.5) * H, at = c.getBoundingClientRect(); this.stand(at.left + w / 2, at.top + floor); g.fillStyle = '#1d0d1966'; g.beginPath(); g.ellipse(w / 2, floor - 3 * k, 185 * k, 13 * k, 0, 0, 7); g.fill(); g.imageSmoothingQuality = 'high'; g.save(); g.translate(w / 2, y); g.drawImage(this.craft.pic, -W / 2, -H / 2, W, H); g.restore();
       if (age < 0.7) for (let i = 0; i < 22; i++) { const a = i * 2.4, r = (60 + (i * 37) % 130) * k * (0.4 + age * 1.6); g.globalAlpha = 1 - age / 0.7; g.fillStyle = ['#ffcf57', '#ff8a4c', '#fff1c4'][i % 3]; g.beginPath(); g.ellipse(w / 2 + Math.cos(a) * r * 1.4, y + Math.sin(a) * r, 6 * k, 3.4 * k, a, 0, 7); g.fill(); } g.globalAlpha = 1; }
     requestAnimationFrame((q) => this.frame(q));
   }
