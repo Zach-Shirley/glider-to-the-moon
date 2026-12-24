@@ -81,7 +81,7 @@ def wing(n,shape,lv,near):
             for u in(.35,.55,.75,.93): a=P(u,.95); obj([a+Vector((.1,-.14,0)),a+Vector((.1,.14,0)),a+Vector((-.75,side*.1,.04))],[(0,1,2)],glow('bfe0ff',.9),solid=.03)
     # third level on the wooden craft: a second wing above, with struts and wires
     if (n in(1,2) and lv==3):
-        up=1.15; Q=surface(n,side,x0+1.05,0,z0+up,(sp+y0)*.74,cr*.66,ct*.66,sw*.45,s['rd'],dih,([two if n==1 else sk,two,sk],lambda u,v:1 if n==2 and u>.8 else 0),ribs,scal*.8)
+        up=1.15; Q=surface(n,side,x0+1.05,0,z0+up,(sp+y0)*(.66 if shape=='broad' else .74),cr*.66,ct*.66,sw*.45,s['rd'],dih,([two if n==1 else sk,two,sk],lambda u,v:1 if n==2 and u>.8 else 0),ribs,scal*.8)
         for i in range(ribs): tube([Q(i/ribs,v,1,.02) for v in np.linspace(.02,.96,8)],.03,fr)
         tube([Q(u,.02) for u in np.linspace(0,.98,16)],.045,fr)
         for u in(.42,.82):
