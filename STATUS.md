@@ -1,10 +1,12 @@
 # Status
 
-Updated 2026-12-23, evening. Live at https://zach-shirley.github.io/glider-to-the-moon/
+Updated 2026-12-25. Live at https://zach-shirley.github.io/glider-to-the-moon/
 
 **Works:** the whole game from first launch to ending: seven regions, five craft, seven upgrade tracks, eight gadgets, three wing shapes, two rockets, 21 keepsakes, 16 badges, and the Long Flight after the ending.
 
 **Checked on 2026-12-23:** 16 rule tests; three flights each with mouse, keyboard and touch in real Chrome; saves (reload, export, import, damaged); the ending and the Long Flight; screens from 390x844 to 1366x768, sideways phone included; keyboard focus and labels; nothing fetched from outside.
+
+**Pausing, checked on 2026-12-25:** a flight pauses when the window loses focus or leaves full screen, and one press on Keep flying resumes it (`node tools/pause.mjs`, or `node tools/pause.mjs touch`). F11 is handled but was not tested.
 
 **Not checked:** a real phone, Safari or Firefox, the sound by ear (only measured), and how it feels to a person.
 
