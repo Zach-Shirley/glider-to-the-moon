@@ -35,7 +35,8 @@ export class View {
   // ---- effects ----
   dab(x, y, vx, vy, life, r, col, o = {}) { if (this.parts.length < 420) this.parts.push({ x, y, vx, vy, life, max: life, r, col, a: Math.random() * TAU, ...o }); }
   burst(x, y, n, cols, sp = 8, r = 0.35, o) { if (this.set.calm) n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = sp * (0.3 + Math.random()); this.dab(x, y, Math.cos(a) * s, Math.sin(a) * s, 0.4 + Math.random() * 0.6, r * (0.6 + Math.random()), cols[(Math.random() * cols.length) | 0], o); } }
-  pop(x, y, text, col = '#fff1c4', size = 17) { if (this.pops.length > 9) this.pops.shift(); this.pops.push({ x, y, text, col, size, t: 0 }); }
+  /** Words over the scene. `tip` is for advice: it stays by the craft `on`, lasts longer and keeps clear of the bars and buttons. */
+  pop(x, y, text, col = '#fff1c4', size = 17, tip) { if (this.pops.length > 9) this.pops.shift(); this.pops.push({ x, y, text, col, size, t: 0, tip, life: tip ? 1.9 : 1.15 }); }
   jolt(k) { this.shake = Math.min(1, this.shake + k * this.set.shake); }
   effects(run, craft, dt) {
     const c = run.c, id = regionAt(run.theme, c.x).id, S = STYLE[id], T = TRAIL[this.trail] || TRAIL.smoke, cs = Math.cos(c.th), sn = Math.sin(c.th);
@@ -44,7 +45,7 @@ export class View {
     if (run.ground > 0 && c.speed > 6) this.dab(c.x - 2, groundAt(run.theme, c.x) + 0.3, c.vx * 0.3, 2 + Math.random() * 5, 0.6, 0.4, S.dust[(Math.random() * 3) | 0], { g: 10 });
     if (id === 'peaks' || id === 'storm' || id === 'orchard' || id === 'moon') if (Math.random() < dt * (this.set.calm ? 6 : 26)) { const v = this.w / this.cam.z, x = c.x + Math.random() * v, y = this.cam.y + (Math.random() - 0.3) * this.h / this.cam.z; if (id === 'peaks') this.dab(x, y, -3, -3, 4, 0.16, '#ffffff'); else if (id === 'storm') this.dab(x, y + 10, -9, -46, 1, 0.1, '#b8cfd8', { len: 12 }); else if (id === 'orchard') this.dab(x, y, -3, -1.5, 4, 0.16, '#ffd9d6', { sway: 1 }); else this.dab(x, y, -0.6, 0.2, 3, 0.1, '#e9f0ff'); }
     for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.g) p.vy -= p.g * dt; if (p.up) { p.vx *= 1 - 2 * dt; p.vy = p.vy * (1 - 2 * dt) + p.up * dt; } if (p.grow) p.r += p.grow * dt; if (p.sway) p.x += Math.sin(p.life * 3) * dt * 2; } this.parts = this.parts.filter((p) => p.life > 0);
-    for (const p of this.pops) p.t += dt; this.pops = this.pops.filter((p) => p.t < 1.15); this.shake = Math.max(0, this.shake - dt * 2.6);
+    for (const p of this.pops) p.t += dt; this.pops = this.pops.filter((p) => p.t < p.life); this.shake = Math.max(0, this.shake - dt * 2.6);
     this.moveScarf(c, craft, dt);
   }
   moveScarf(c, craft, dt) {
@@ -158,7 +159,7 @@ export class View {
     for (const p of this.parts) if (p.soft) this.particle(p);
     if (run.state === 'aim') this.aimGuide(run); this.craft(run.c, craft, o); this.objects(run, true);
     for (const p of this.parts) if (!p.soft) this.particle(p); this.decor(theme, true);
-    g.textAlign = 'center'; g.lineJoin = 'round'; for (const p of this.pops) { const a = 1 - smooth(0.6, 1.15, p.t), k = 1 + 0.5 * Math.max(0, 0.14 - p.t) / 0.14, sz = p.size * k; g.globalAlpha = a; g.font = `700 ${sz}px "Averia Serif Libre", Georgia, serif`; const X0 = this.X(p.x); if (X0 < -30) continue; const X = clamp(X0, 60, w - 60), Y = clamp(this.Y(p.y) - 16 - p.t * 34, 70, h - 40); g.strokeStyle = 'rgba(52,20,34,.85)'; g.lineWidth = sz * 0.26; g.strokeText(p.text, X, Y); g.fillStyle = p.col; g.fillText(p.text, X, Y); } g.globalAlpha = 1;
+    g.textAlign = 'center'; g.lineJoin = 'round'; for (const p of this.pops) { const T = p.tip, a = 1 - smooth(p.life - 0.55, p.life, p.t), k = 1 + 0.5 * Math.max(0, 0.14 - p.t) / 0.14, sz = p.size * k; g.globalAlpha = a; g.font = `700 ${sz}px "Averia Serif Libre", Georgia, serif`; const X0 = this.X(T ? T.on.x : p.x); if (X0 < -30) continue; const rows = p.text.split('\n'), half = T ? Math.max(...rows.map((r) => g.measureText(r).width)) / 2 + 14 : 60, X = clamp(X0, half, w - half), Y = T ? clamp(this.Y(T.on.y) - 78, 140, Math.max(140, h - 200)) : clamp(this.Y(p.y) - 16 - p.t * 34, 70, h - 40); g.strokeStyle = 'rgba(52,20,34,.85)'; g.lineWidth = sz * 0.26; g.fillStyle = p.col; rows.forEach((r, i) => { g.strokeText(r, X, Y + i * sz * 1.15); g.fillText(r, X, Y + i * sz * 1.15); }); } g.globalAlpha = 1;
     if (run.S.sail && run.refilling) this.glow(this.X(run.c.x), this.Y(run.c.y), 7 * this.cam.z, '#ffe08a', 0.25);
   }
   particle(p) { const g = this.g, z = this.cam.z, a = p.life / p.max; g.globalAlpha = Math.min(1, a * 1.6) * (p.soft ? 0.75 : 1); g.fillStyle = p.col; const x = this.X(p.x), y = this.Y(p.y); if (p.len) { g.save(); g.translate(x, y); g.rotate(-0.18); g.fillRect(0, 0, p.r * z, p.len * z * 0.16); g.restore(); } else { g.beginPath(); g.ellipse(x, y, p.r * z, p.r * z * 0.66, p.a + p.life, 0, TAU); g.fill(); } g.globalAlpha = 1; }

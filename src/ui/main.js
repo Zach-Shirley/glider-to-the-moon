@@ -1,6 +1,6 @@
 // Ties it together: title, flight, workshop, story, saving.
 import { theme } from '../theme/data.js';
-import { INTRO, LIT, KEEPS, ENDING, HINTS } from '../theme/story.js';
+import { INTRO, LIT, KEEPS, ENDING, HINTS, TIPS } from '../theme/story.js';
 import { createRun, step, finish, route, regionAt, groundAt } from '../engine/run.js';
 import { newSave, bank, repair, tailwind } from '../engine/economy.js';
 import { hash } from '../engine/rng.js';
@@ -29,7 +29,13 @@ function land() { const b = bank(theme, save, run); store(); toShop(b); }
 function toast(t, small = '', secs = 2) { const e = $('#toast'); e.innerHTML = ''; e.append(t); if (small) { const s = document.createElement('small'); s.textContent = small; e.append(s); } e.classList.add('on'); toastT = secs; }
 function hint(k) { const key = k && k + input.kind; if (key === hintKey) return; hintKey = key; const e = $('#hint'); e.classList.toggle('on', !!k); if (k) e.textContent = HINTS[k][input.kind] || HINTS[k].all; }
 const c0 = () => run.c.fuel;
-function hints() { if (bot) return hint(''); if (save.runs > 3) return hint(run.state === 'aim' && !run.pulling && run.t > 5 ? 'aim' : ''); if (run.state === 'aim') return hint('aim'); if (run.air < 2.6) return hint('steer'); if (!run.burned && c0() > 0.05 && run.air < 14) return hint('burn'); hint(''); }
+// One message at a time: the steering hint waits until advice about the launch has been read.
+function hints() { if (bot) return hint(''); if (save.runs > 3) return hint(run.state === 'aim' && !run.pulling && run.t > 5 ? 'aim' : ''); if (run.state === 'aim') return hint('aim'); if (run.tip && run.air < 1.8) return hint(''); if (run.air < (run.tip ? 4.4 : 2.6)) return hint('steer'); if (!run.burned && c0() > 0.05 && run.air < 14) return hint('burn'); hint(''); }
+// The launch is best at a pull of 0.93 to 1.12. Well outside that, say what went wrong, until three launches have gone well.
+function launchTip(c) {
+  const p = run.pull, seen = save.seen, k = p < 0.7 ? 'early' : p > 1.35 ? 'late' : ''; if (seen.launch3) return;
+  if (k) { run.tip = k; view.pop(c.x, c.y, TIPS[k], '#ffd9a8', 25, { on: c }); } else if (p >= 0.85 && p <= 1.2) seen[seen.launch2 ? 'launch3' : seen.launch1 ? 'launch2' : 'launch1'] = 1;
+}
 // ---- what happened in the last step ----
 function events() {
   const c = run.c, P = view.pop.bind(view);
@@ -40,7 +46,7 @@ function events() {
     else if (e.e === 'smash') { view.burst(e.x, e.y, 20, ['#ffcf57', '#c98a72', '#fff1dc'], 16, 0.5); P(e.x, e.y, 'Smash! +' + money(e.v), '#ffd36b', 20); view.jolt(0.45); slow = 0.05; A.play('hit'); A.play('big'); } else if (e.e === 'close') { P(c.x, c.y + 4, 'Close call! +' + money(e.v), '#ffc3a8', 18); A.play('close'); } else if (e.e === 'skip') { view.burst(e.x, groundAt(theme, e.x), 14, ['#ffffff', '#a9e0d6', '#ffd58c'], 12, 0.4, { g: 16 }); P(c.x, c.y + 3, e.n > 1 ? `Skip ${e.n}!` : 'Skip!', '#dff8ee', 18); A.play('skip'); }
     else if (e.e === 'spring') { view.burst(c.x, c.y - 1, 12, ['#fff1dc', '#ffcf57'], 12, 0.35); P(c.x, c.y + 3, 'Boing', '#fff1c4', 21); A.play('spring'); view.jolt(0.2); } else if (e.e === 'thud') { view.burst(c.x, c.y - 0.8, 8 + 10 * e.power, ['#e6cfa8', '#fff1dc', '#a98a6a'], 6 + 10 * e.power, 0.5, { g: 8 }); view.jolt(0.2 + 0.5 * e.power); A.play('thud', e.power); } else if (e.e === 'touch') A.play('thud', 0.15);
     else if (e.e === 'skim') P(c.x, c.y + 3, 'Skimming', '#e5f0b4', 16); else if (e.e === 'thermal') P(c.x, c.y + 4, 'Warm air', '#fff0c0', 15); else if (e.e === 'ribbon') P(c.x, c.y + 4, 'Riding the lights', '#c8ffe0', 16); else if (e.e === 'slack') P(c.x, c.y + 4, 'Ribbon holds', '#ffe9b0', 15);
-    else if (e.e === 'launch') { A.play('launch'); view.jolt(0.25); view.burst(c.x, c.y - 1, 10, ['#fff1dc', '#e6cfa8'], 9, 0.45); if (e.perfect) { P(c.x + 4, c.y + 4, 'Perfect launch!', '#fff1a8', 25); A.play('perfect'); } }
+    else if (e.e === 'launch') { A.play('launch'); view.jolt(0.25); view.burst(c.x, c.y - 1, 10, ['#fff1dc', '#e6cfa8'], 9, 0.45); if (e.perfect) { P(c.x + 4, c.y + 4, 'Perfect launch!', '#fff1a8', 25); A.play('perfect'); } launchTip(c); }
     else if (e.e === 'beacon') { (view.litAt ||= {})[e.i] = view.t; if (e.fresh) { toast(`${theme.regions[e.i].name} beacon lit`, e.i < 6 ? `Now entering ${theme.regions[e.i + 1].name}` : 'All seven are burning', 3.4); A.play('beacon'); view.jolt(0.3); slow = 0.12; } else if (e.i < 6) toast(theme.regions[e.i + 1].name, '', 1.8); if (e.i < 6) { view.prepare(theme, e.i + 1); A.scene(e.i + 1, true); } }
     else if (e.e === 'keep') { const [id, n] = [e.key.slice(0, -1), +e.key.slice(-1)], k = KEEPS[id][n]; (run.found ||= []).push(e.key); view.burst(e.x, e.y, 20, ['#fff0b0', '#ffcf57', '#ffffff'], 10, 0.35); toast(k[0], k[1], 3.6); A.play('keep'); }
     else if (e.e === 'done') { endT = 0.55; if (e.soft) { P(c.x, c.y + 4, 'Soft landing', '#dff0a8', 22); A.play('perfect'); } }

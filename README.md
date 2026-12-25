@@ -25,7 +25,7 @@ No build step. `node tools/serve.js`, then open http://localhost:8391.
 | `src/theme` | Regions, craft, prices, story: everything that makes it this game |
 | `src/ui` | Drawing, input, workshop, sound |
 | `tools/bake` | Makes the pictures: scenes drawn in code and craft modelled in Blender, then both redrawn as brush strokes |
-| `tests`, `tools/sim.js`, `tools/browser.mjs`, `tools/pause.mjs` | Rule tests, simulated campaigns, real-browser play, and pausing when you leave the window |
+| `tests`, `tools/sim.js`, `tools/browser.mjs`, `tools/pause.mjs`, `tools/launch.mjs` | Rule tests, simulated campaigns, real-browser play, pausing when you leave the window, and launch messages |
 
 To make another game of this kind, write a new `src/theme` with the same fields and paint a new `art` folder.
 

@@ -30,6 +30,8 @@ export const ENDING = [
   'She follows the lights down. Every one of them is yours.',
   'Grandfather asks who built the glider. Then he asks if he can have a go.',
 ];
+// After a clearly mistimed launch.
+export const TIPS = { early: 'Let go too early\nHold longer', late: 'Held too long\nLet go sooner' };
 export const HINTS = {
   aim: { mouse: 'Aim with the mouse. Hold the button to pull back, then let go.', key: 'Hold Space to pull back, then let go. Up and Down aim.', touch: 'Hold anywhere to pull back. Slide to aim, then let go.' },
   steer: { mouse: 'Point where you want the nose to go.', key: 'Up climbs, Down dives.', touch: 'Drag up or down to steer.' },
