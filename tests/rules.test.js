@@ -19,3 +19,14 @@ test('keepsakes sit in open, reachable air', () => { for (const r of route(theme
 test('words exist for every beacon and keepsake', () => { assert.equal(LIT.length, 7); for (const r of theme.regions) assert.equal(KEEPS[r.id].length, r.keeps.length); });
 test('any save text gives a playable save', () => { for (const x of [null, 1, 'x', [], {}, { stage: 'a', lv: null, slots: 3, jobs: 'no', keeps: { a: 1 } }, { money: Infinity, stage: 5, lit: 99, wing: 'nope', gad: { magnet: 9 } }]) { const s = repair(theme, x); assert.ok(offers(theme, s).length); assert.equal(s.jobs.length, 3); assert.ok(Number.isFinite(s.money)); go(s); } });
 test('the engine knows nothing about this theme', () => { for (const f of fs.readdirSync('src/engine')) assert.ok(!/theme\/|orchard|moon|Marigold|glider/i.test(fs.readFileSync(path.join('src/engine', f), 'utf8')), f); });
+test('a pull the browser cancels is dropped, and a normal release still launches', async () => {
+  const on = {}, listen = (e, f) => { (on[e] ||= []).push(f); }, fire = (e, o) => { for (const f of on[e] || []) f({ preventDefault() {}, clientX: 100, clientY: 100, pointerId: 1, ...o }); }, node = () => ({ addEventListener: listen, setPointerCapture() {}, style: {}, firstElementChild: { style: {} }, classList: { add() {}, remove() {} } }), was = [globalThis.addEventListener, globalThis.matchMedia];
+  try {
+    globalThis.addEventListener = listen; globalThis.matchMedia = () => ({ matches: true }); const { Input } = await import('../src/ui/input.js'), quiet = { addEventListener() {}, setPointerCapture() {}, classList: { add() {}, remove() {} } }, view = { X: (x) => x, Y: (y) => y };
+    for (const pointerType of ['touch', 'mouse']) for (const end of ['pointercancel', 'pointerup']) {
+      for (const k in on) delete on[k]; const input = new Input(node(), quiet, node()), r = createRun({ theme, stats: theme.compile(newSave(theme)), seed: 1 }), tick = (n) => { while (n--) step(r, input.read(r, view, 1 / 60), 1 / 60); }; input.on = true;
+      tick(1); fire('pointerdown', { pointerType }); tick(15); assert.ok(r.pull > 0.2 && r.pulling); fire(end, { pointerType }); tick(3);
+      if (end === 'pointerup') assert.equal(r.state, 'fly'); else { assert.equal(r.state, 'aim'); assert.equal(r.pull, 0); fire('pointerdown', { pointerType }); tick(15); fire('pointerup', { pointerType }); tick(2); assert.equal(r.state, 'fly', 'the next pull works'); }
+    }
+  } finally { [globalThis.addEventListener, globalThis.matchMedia] = was; }
+});

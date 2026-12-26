@@ -9,7 +9,7 @@ export class Input {
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.clear());
     canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { if (!this.mouse || Math.abs(e.movementX) + Math.abs(e.movementY) > 0) { this.mouse = [e.clientX, e.clientY]; this.kind = 'mouse'; } } else if (this.touch?.id === e.pointerId) this.move(e); });
     canvas.addEventListener('pointerdown', (e) => { if (!this.on) return; e.preventDefault(); if (e.pointerType === 'mouse') { this.mouse = [e.clientX, e.clientY]; this.kind = 'mouse'; this.down = true; } else if (!this.touch) { this.kind = 'touch'; this.touch = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 }; canvas.setPointerCapture(e.pointerId); if (!this.aiming) { stick.hidden = false; stick.style.left = e.clientX + 'px'; stick.style.top = e.clientY + 'px'; stick.firstElementChild.style.transform = ''; } } });
-    const up = (e) => { if (e.pointerType === 'mouse') this.down = false; else if (this.touch?.id === e.pointerId) { this.touch = null; stick.hidden = true; } }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    const up = (e) => { if (e.pointerType === 'mouse') this.down = false; else if (this.touch?.id === e.pointerId) { this.touch = null; stick.hidden = true; } }; addEventListener('pointerup', up); addEventListener('pointercancel', (e) => { if (this.aiming && (e.pointerType === 'mouse' || this.touch?.id === e.pointerId)) this.cancelled = true; up(e); });
     burnBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); this.burnT = true; this.kind = 'touch'; burnBtn.classList.add('on'); burnBtn.setPointerCapture(e.pointerId); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) burnBtn.addEventListener(n, () => { this.burnT = false; burnBtn.classList.remove('on'); }); canvas.addEventListener('contextmenu', (e) => e.preventDefault()); burnBtn.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   move(e) { const t = this.touch; t.dx = e.clientX - t.x0; t.dy = clamp(e.clientY - t.y0, -58, 58); if (!this.aiming) this.stick.firstElementChild.style.transform = `translateY(${t.dy}px)`; else { t.dx = e.clientX - t.x0; t.dy = e.clientY - t.y0; } }
@@ -17,6 +17,7 @@ export class Input {
   read(run, view, dt) {
     const k = this.keys, up = k.has('ArrowUp') || k.has('KeyW'), dn = k.has('ArrowDown') || k.has('KeyS'), c = run.c, x = view.X(c.x), y = view.Y(c.y), o = { pitch: 0, burn: false, pull: false, aim: null };
     this.aiming = run.state === 'aim';
+    if (this.cancelled) { this.cancelled = false; if (this.aiming) { run.pull = 0; run.pulling = false; } } // the browser took the pointer away: not a launch
     const held = k.has('Space') || k.has('ShiftLeft') || k.has('ArrowRight') || k.has('KeyD');
     if (this.aiming) {
       if (this.kind === 'mouse' && this.mouse) { const a = Math.atan2(view.Y(run.startY) - this.mouse[1], Math.max(20, this.mouse[0] - view.X(run.startX))); o.aim = a; }
