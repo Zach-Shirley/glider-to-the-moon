@@ -16,7 +16,7 @@ const shop = new Workshop($('#shop'), { save: () => save, theme, changed: store,
 theme.regions.forEach((r, i) => { r.i = i; });
 const coarse = matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('touch');
 const fade = (on) => new Promise((r) => { $('#fade').classList.toggle('off', !on); setTimeout(r, on ? 200 : 0); });
-function newRun(from, long) { view.parts = []; view.pops = []; view.scarf = []; view.trail = save.trail; view.set = save.set; return createRun({ theme, stats: theme.compile(save), seed: hash(save.seed, save.runs + 1), from, lit: save.lit, keeps: save.keeps, longFlight: long, tail: long ? 0 : tailwind(save) }); }
+function newRun(from, long) { view.parts = []; view.pops = []; view.scarf = []; view.trail = save.trail; view.set = save.set; return createRun({ theme, stats: theme.compile(save), seed: hash(save.seed, save.runs + 1), from, lit: save.lit, keeps: save.keeps, longFlight: long, tail: long ? 0 : tailwind(save), learning: !save.seen.launch3 }); }
 async function begin(long) {
   if (state === 'busy') return; state = 'busy'; A.start(); A.play('click'); await fade(true); shop.close(); $('#title').hidden = true; const from = long ? 0 : save.from; run = newRun(from, long); await view.prepare(theme, from, save.stage); craft = await buildCraft(save); img('craft/launch_' + save.stage); view.follow(run, 0, true); prev = null; acc = 0; endT = 0; state = 'fly'; input.clear(); input.on = true; $('#hud').hidden = false; $('#bBurn').hidden = !(coarse || input.kind === 'touch'); hintKey = null; A.scene(from, true); if (run.tail && from === save.lit) toast('A tailwind today', 'The air ahead is easier than it was.', 2.6); await fade(false); if (!document.hasFocus()) pause(); // left while it was loading
 }

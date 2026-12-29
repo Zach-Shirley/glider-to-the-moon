@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
 import { theme } from '../src/theme/data.js'; import { KEEPS, LIT } from '../src/theme/story.js';
-import { createRun, step, finish, route, groundAt, regionAt } from '../src/engine/run.js'; import { newSave, bank, buy, fit, offers, repair, tailwind, trackCost } from '../src/engine/economy.js'; import { pilot } from '../src/engine/bots.js';
+import { createRun, step, finish, route, groundAt, regionAt, SWEET } from '../src/engine/run.js'; import { newSave, bank, buy, fit, offers, repair, tailwind, trackCost } from '../src/engine/economy.js'; import { pilot } from '../src/engine/bots.js';
 const go = (s, o = {}, style = 'normal') => { const r = createRun({ theme, stats: theme.compile(s), seed: 7, ...o }), f = pilot(r, style, 3); let n = 0; while (r.state !== 'done' && n++ < 60 * 600) step(r, f(1 / 60), 1 / 60); return r; };
 const full = (st) => { const s = newSave(theme); s.stage = st; for (const k in s.lv) s.lv[k] = st * 3; return s; };
 test('a flight replays exactly and always ends', () => { const a = go(newSave(theme)), b = go(newSave(theme)); assert.equal(a.maxX, b.maxX); assert.equal(a.money, b.money); assert.equal(a.state, 'done'); for (let i = 0; i < 7; i++) assert.equal(go(full(5), { from: i, lit: i, seed: i }).state, 'done'); });
@@ -29,4 +29,19 @@ test('a pull the browser cancels is dropped, and a normal release still launches
       if (end === 'pointerup') assert.equal(r.state, 'fly'); else { assert.equal(r.state, 'aim'); assert.equal(r.pull, 0); fire('pointerdown', { pointerType }); tick(15); fire('pointerup', { pointerType }); tick(2); assert.equal(r.state, 'fly', 'the next pull works'); }
     }
   } finally { [globalThis.addEventListener, globalThis.matchMedia] = was; }
+});
+test('a pull on the Rocket button that the phone interrupts is dropped too', async () => {
+  const on = {}, off = {}, listen = (m) => (e, f) => { (m[e] ||= []).push(f); }, fire = (e) => { for (const f of on[e] || []) f({ preventDefault() {}, pointerId: 1, pointerType: 'touch' }); }, node = (m) => ({ addEventListener: listen(m), setPointerCapture() {}, style: {}, firstElementChild: { style: {} }, classList: { add() {}, remove() {} } }), was = [globalThis.addEventListener, globalThis.matchMedia];
+  try {
+    globalThis.addEventListener = listen(off); globalThis.matchMedia = () => ({ matches: true }); const { Input } = await import('../src/ui/input.js'), view = { X: (x) => x, Y: (y) => y };
+    for (const end of ['pointercancel', 'pointerup']) {
+      for (const k in on) delete on[k]; const input = new Input(node(off), node(on), node(off)), r = createRun({ theme, stats: theme.compile(newSave(theme)), seed: 1 }), tick = (n) => { while (n--) step(r, input.read(r, view, 1 / 60), 1 / 60); }; input.on = true;
+      tick(1); fire('pointerdown'); tick(15); assert.ok(r.pull > 0.2); fire(end); fire('lostpointercapture'); tick(3); assert.equal(r.state, end === 'pointerup' ? 'fly' : 'aim');
+    }
+  } finally { [globalThis.addEventListener, globalThis.matchMedia] = was; }
+});
+test('a learner gets longer to let go, for the same launch', () => {
+  const at = (learning, secs) => { const r = createRun({ theme, stats: theme.compile(newSave(theme)), seed: 1, learning }); for (let i = 0; i < secs * 60; i++) step(r, { pitch: 0, burn: false, pull: true }, 1 / 60); step(r, { pitch: 0, burn: false, pull: false }, 1 / 60); return [r.pull >= SWEET[0] && r.pull <= SWEET[1], Math.hypot(r.c.vx, r.c.vy)]; };
+  const good = (learning) => { let n = 0; for (let f = 20; f < 110; f++) n += at(learning, f / 60)[0]; return n; }; assert.ok(good(true) >= good(false) * 1.5, `${good(true)} against ${good(false)}`);
+  assert.ok(Math.abs(at(true, 1.25)[1] - at(false, 0.77)[1]) < 0.5);
 });

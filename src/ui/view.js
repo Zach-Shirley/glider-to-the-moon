@@ -1,5 +1,5 @@
 // Draws the flight. Reads the run, never changes it.
-import { route, regionAt, groundAt, isWater } from '../engine/run.js';
+import { route, regionAt, groundAt, isWater, SWEET } from '../engine/run.js';
 import { rng, hash, clamp, lerp, smooth } from '../engine/rng.js';
 import { img, regionArt, need, keepOnly } from './assets.js';
 import { PPM } from './craft.js';
@@ -150,7 +150,11 @@ export class View {
   }
   launcher(run, stage) { const c = run.c, i = img('craft/launch_' + stage); if (this.X(run.startX) < -30 * this.cam.z || !i.ok) return; const k = this.cam.z * this.big / PPM, x = this.X(run.startX), y = this.Y(run.startY); this.g.drawImage(i, x - 320 * k, y - 200 * k, 640 * k, 400 * k); }
   aimGuide(run) { const g = this.g, z = this.cam.z, S = run.S, p = Math.min(1, run.pull), v = S.launch * (0.45 + 0.55 * p), x0 = run.startX, y0 = run.startY; g.fillStyle = '#fffbe6'; for (let i = 2; i < 15; i++) { const t = i * 0.1, x = this.X(x0 + Math.cos(run.aim) * v * t), y = this.Y(y0 + Math.sin(run.aim) * v * t - 4.4 * t * t); g.globalAlpha = (run.pulling ? 0.95 : 0.55) * (1 - i / 17); g.beginPath(); g.ellipse(x, y, z * 0.3, z * 0.2, -run.aim, 0, TAU); g.fill(); } g.globalAlpha = 1;
-    if (run.pulling) { const x = this.X(run.c.x), y = this.Y(run.c.y), r = 5.4 * z * this.big, sweet = run.pull >= 0.93 && run.pull <= 1.12; g.lineWidth = z * 0.55; g.lineCap = 'round'; g.strokeStyle = 'rgba(44,18,34,.5)'; g.beginPath(); g.arc(x, y, r, Math.PI * 0.75, Math.PI * 2.25); g.stroke(); g.strokeStyle = sweet ? '#fff6c8' : '#ffb547'; g.beginPath(); g.arc(x, y, r, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * p)); g.stroke(); if (sweet) this.glow(x, y, r * 1.3, '#ffe9a0', 0.4); } }
+    if (run.pulling) { // the gauge: a green stretch to let go in, and a needle on its way there
+      const x = this.X(run.c.x), y = this.Y(run.c.y), r = Math.max(34, 5.4 * z * this.big), at = (q) => Math.PI * (0.75 + 1.5 * Math.min(1, q / 1.4)), [lo, hi] = SWEET, sweet = run.pull >= lo && run.pull <= hi, late = run.pull > hi, arc = (a, b, w, col) => { g.lineWidth = w; g.strokeStyle = col; g.beginPath(); g.arc(x, y, r, at(a), at(b)); g.stroke(); }, w = Math.max(6, z * 0.75);
+      if (sweet) this.glow(x, y, r * 1.5, '#d9ff9a', 0.5); g.lineCap = 'round'; arc(0, 1.4, w + 4, 'rgba(44,18,34,.62)'); arc(0, run.pull, w, late ? '#ff7a5c' : '#ffb547'); g.lineCap = 'butt'; arc(lo, hi, w + (sweet ? 7 : 3), sweet ? '#e9ffb0' : '#9fd84e');
+      const a = at(run.pull), c = Math.cos(a), d = Math.sin(a); g.lineCap = 'round'; for (const [k, col] of [[7, 'rgba(44,18,34,.8)'], [3.5, '#fffbe6']]) { g.lineWidth = k; g.strokeStyle = col; g.beginPath(); g.moveTo(x + c * (r - w), y + d * (r - w)); g.lineTo(x + c * (r + w), y + d * (r + w)); g.stroke(); }
+    } }
   draw(run, craft, o) {
     const g = this.g, { w, h } = this; g.setTransform(this.d, 0, 0, this.d, 0, 0); const theme = run.theme, x = this.cam.x, r = regionAt(theme, x), R = route(theme); this.day = r.id === 'islands' || r.i < 3;
     if (this.shake > 0.01) { const k = this.shake * this.shake * 13; g.translate((Math.random() - 0.5) * k, (Math.random() - 0.5) * k); }

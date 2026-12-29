@@ -31,9 +31,9 @@ export const ENDING = [
   'Grandfather asks who built the glider. Then he asks if he can have a go.',
 ];
 // After a clearly mistimed launch.
-export const TIPS = { early: 'Let go too early\nHold longer', late: 'Held too long\nLet go sooner' };
+export const TIPS = { early: 'Let go too early\nWait for the green', late: 'Held too long\nLet go on the green' };
 export const HINTS = {
-  aim: { mouse: 'Aim with the mouse. Hold the button to pull back, then let go.', key: 'Hold Space to pull back, then let go. Up and Down aim.', touch: 'Hold anywhere to pull back. Slide to aim, then let go.' },
+  aim: { mouse: 'Aim with the mouse. Hold the button to pull back. Let go on the green.', key: 'Hold Space to pull back. Let go on the green. Up and Down aim.', touch: 'Hold anywhere to pull back. Slide to aim. Let go on the green.' },
   steer: { mouse: 'Point where you want the nose to go.', key: 'Up climbs, Down dives.', touch: 'Drag up or down to steer.' },
   burn: { mouse: 'Hold the mouse button to fire the rocket.', key: 'Hold Space to fire the rocket.', touch: 'Hold Rocket to go faster.' },
 };

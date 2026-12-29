@@ -9,7 +9,7 @@ A launch-and-upgrade game. Throw a homemade glider off a hill, steer it, come ba
 **Status:** finished first version, 23 December 2026. Tested with scripts and simulated players at desktop and phone sizes. Not yet tested on a real phone, in Safari or Firefox, or by a person playing it through.
 
 ## How to play
-- **Mouse:** point where the nose should go. Hold to pull back at launch and to fire the rocket.
+- **Mouse:** point where the nose should go. Hold to pull back at launch, let go on the green, and hold to fire the rocket. The gauge fills more slowly until three launches have gone well.
 - **Keys:** Up and Down steer, Space launches and burns, R ends the flight, Esc pauses, M mutes.
 - **Touch:** drag anywhere to steer, hold the Rocket button to burn.
 

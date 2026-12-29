@@ -62,11 +62,13 @@ function fill(run, k) {
   }
 }
 
-export function createRun({ theme, stats, seed = 1, from = 0, lit = 0, keeps = [], longFlight = false, tail = 0 }) {
+/** Let go with the pull between these for a perfect launch. */
+export const SWEET = [0.93, 1.12];
+export function createRun({ theme, stats, seed = 1, from = 0, lit = 0, keeps = [], longFlight = false, tail = 0, learning = false }) {
   const R = route(theme), startX = from ? R[from].x0 + 4 : 4, y = groundAt(theme, startX) + (theme.padHeight || 5);
   const run = { theme, S: stats, seed, from, lit, longFlight, startX, startY: y, tail, t: 0, air: 0, state: 'aim', obj: [], oid: 0, gid: 0, next: Math.floor(startX / CHUNK), ev: [],
     c: { x: startX, y, vx: 0, vy: 0, th: 0.5, fuel: stats.tank, speed: 0, dizzy: 0, puff: 0, g: 0 },
-    aim: 0.55, pull: 0, pulling: false,
+    aim: 0.55, pull: 0, pulling: false, fill: learning ? 1.25 : 0.75, // seconds to pull right back: slower until launches go well
     money: 0, by: { distance: 0, coins: 0, tricks: 0, landing: 0 }, maxX: startX, region: from,
     st: { coins: 0, gates: 0, bestChain: 0, skim: 0, close: 0, skips: 0, hits: 0, smashed: 0, top: 0, fast: 0, thermals: 0, dryX: 0, soft: 0, beacons: 0, keeps: 0, dive: 0 },
     chain: 0, skimT: 0, springs: stats.springs, rams: stats.rams, slack: stats.chainSlack, safe: 0, ground: 0, bounces: 0 };
@@ -82,7 +84,7 @@ function extend(run) {
 const pay = (run, kind, n, x) => { const v = n * regionAt(run.theme, x ?? run.c.x).mult * run.S.income; run.money += v; run.by[kind] += v; return v; };
 
 export function launch(run) {
-  if (run.state !== 'aim') return; const p = run.pull, perfect = p >= 0.93 && p <= 1.12, k = perfect ? 1.1 : 0.45 + 0.55 * Math.min(1, p), v = run.S.launch * k, c = run.c;
+  if (run.state !== 'aim') return; const p = run.pull, perfect = p >= SWEET[0] && p <= SWEET[1], k = perfect ? 1.1 : 0.45 + 0.55 * Math.min(1, p), v = run.S.launch * k, c = run.c;
   c.vx = Math.cos(run.aim) * v; c.vy = Math.sin(run.aim) * v; c.th = run.aim; run.state = 'fly'; run.perfect = perfect; c.speed = v;
   run.ev.push({ e: 'launch', perfect, power: k });
 }
@@ -92,7 +94,7 @@ export function step(run, input, dt) {
   const { theme, S, c } = run; run.t += dt;
   if (run.state === 'aim') {
     if (input.aim != null) run.aim = clamp(input.aim, -0.1, 1.25); else run.aim = clamp(run.aim + input.pitch * dt * 1.2, -0.1, 1.25);
-    if (input.pull) { run.pulling = true; run.pull = Math.min(1.6, run.pull + dt / 0.75); } else if (run.pulling) launch(run);
+    if (input.pull) { run.pulling = true; run.pull = Math.min(1.6, run.pull + dt / run.fill); } else if (run.pulling) launch(run);
     c.th = run.aim; const d = Math.min(1, run.pull) * 3.2; c.x = run.startX - Math.cos(run.aim) * d; c.y = run.startY - Math.sin(run.aim) * d * 0.8;
     return;
   }
